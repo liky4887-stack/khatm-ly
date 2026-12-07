@@ -63,7 +63,7 @@ function Sidebar({ view, go, stats }: { view: View; go: (v: View) => void; stats
 }
 function TabBar({ view, go }: { view: View; go: (v: View) => void }) {
   return (
-    <nav aria-label="التنقل" className="fixed inset-x-4 bottom-[calc(14px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[460px] rounded-full bg-card p-1.5 shadow-[var(--fy-pop)] lg:hidden">
+    <nav aria-label="التنقل" className="fixed inset-x-4 bottom-[calc(14px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[460px] rounded-full border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-[0_0_0_1px_var(--border),0_10px_30px_-4px_rgb(0_0_0/.45)] lg:hidden opacity-100">
       <ul className="grid grid-cols-4 gap-1">
         {NAV.map((n) => { const on = n.id === view, Icon = n.icon; return (
           <li key={n.id}><button type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={`fy-focus-in relative flex h-14 w-full flex-col items-center justify-center gap-1 rounded-full text-[12px] font-semibold leading-none transition-colors ${on ? "text-[#f2f8f4]" : "text-muted-foreground"}`}>
