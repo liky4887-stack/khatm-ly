@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } f
 import { ArrowUpRight, Bell, Check, FileCheck2, FilePlus2, Moon, ScanLine, ScrollText, Settings, ShieldAlert, ShieldCheck, ShieldQuestion, Sun, X, Copy, Download, ImageUp, Camera, Lock, Share2, Upload, type LucideIcon } from "./icons";
 import { STYLE, FONT_CSS, E_OUT, E_INOUT, viewV, cardV, fileV, Card, CardTitle, Chip, Seg, Magnetic, CountUp, ViewHead } from "./kit";
 import * as C from "./core";
+import Land from "./Land";
 import { exportBackup, importBackup, downloadQr, waUrl } from "./extras";
 
 type View = "verify" | "issue" | "registry" | "settings";
@@ -310,44 +311,6 @@ function SettingsView({ dark, setDark, accent, setAccent }: { dark: boolean; set
 }
 
 /* ---------------- app ---------------- */
-const LAND_STEPS = [["أنشئ مفتاح جهتك", "من صفحة الإصدار تنشئ مفتاحاً داخل متصفحك. المفتاح الخاص لا يغادر جهازك، فاحفظ نسخته."], ["وقّع وثيقة أو دفعة", "اكتب بيانات الشهادة فتخرج برابط ورمز QR موقّعين، ويمكن توقيع قائمة كاملة مرة واحدة."], ["يتحقق أي شخص", "يمسح الرمز أو يلصق الرابط فيرى فوراً: أصلية أم عُدّلت أم أُلغيت أم من جهة غير معروفة."]];
-const LAND_LIMITS = ["التوقيع يثبت أن الوثيقة لم تتغير وأنها صدرت ممن يملك المفتاح، ولا يثبت أن الجهة حقيقية.", "الاعتماد على جهة بعينها يحتاج سجلاً تديره سلطة موثوقة. سجل المستودع فارغ الآن.", "الجهات التي تضيفها من جهازك تُحفظ على جهازك فقط. نموذج أولي يعمل فعلاً، وليس له مستخدمون ولا جهات مسجّلة."];
-function HeroVisual() {
-  const [qr] = useState(() => { try { return C.qrDataUrl(location.href.split("#")[0], 4); } catch { return ""; } });
-  const line = (w: string) => <span className="block h-2.5 rounded-full bg-[var(--fy-soft)]" style={{ width: w }} />;
-  return (
-    <div aria-hidden="true" className="relative mx-auto w-full max-w-[380px]">
-      <div className="absolute -inset-4 -z-10 rounded-[36px] bg-[var(--fy-soft)] opacity-70 blur-2xl" />
-      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: E_OUT }} className="rounded-[26px] bg-card p-6 shadow-[var(--fy-shadow)]">
-        <div className="flex items-start justify-between"><div><p className="text-[12px] text-muted-foreground">شهادة موقّعة</p><div className="mt-2 grid gap-2">{line("130px")}{line("90px")}</div></div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--fy-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--fy-text)]"><Check className="h-3.5 w-3.5" />وثيقة أصلية</span></div>
-        <div className="mt-5 grid gap-2.5">{["اسم الحامل", "الشهادة", "الجهة"].map((x) => <div key={x} className="flex items-center justify-between gap-6 text-[12px] text-muted-foreground"><span>{x}</span>{line("44%")}</div>)}</div>
-        <div className="mt-6 grid place-items-center">{qr ? <img alt="" src={qr} className="h-[120px] w-[120px] rounded-lg bg-white p-1.5" style={{ imageRendering: "pixelated" }} /> : null}</div>
-      </motion.div>
-    </div>
-  );
-}
-function Landing() {
-  return (
-    <motion.div key="landing" variants={viewV} initial="hidden" animate="show" exit="exit" className="mx-auto w-full max-w-[1080px]">
-      <section className="grid items-center gap-10 py-6 sm:py-12 lg:grid-cols-[1.1fr_.9fr]">
-        <div>
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-[var(--fy-soft)] px-3.5 py-1 text-[13px] font-semibold text-[var(--fy-text)]"><span className="h-1.5 w-1.5 rounded-full bg-current" />بدون حساب وبدون خادم</p>
-          <h1 className="text-[40px] font-bold leading-[1.3] sm:text-[58px]">وثائقك تُثبت<br />أصالتها بنفسها.</h1>
-          <p className="mt-5 max-w-[50ch] text-[17px] leading-[2] text-muted-foreground">وقّع الشهادات برمز QR، وليفحصها أي شخص بكاميرا هاتفه وبدون إنترنت. التوقيع والفحص يجريان داخل المتصفح، بلا خادم.</p>
-          <div className="mt-7 flex flex-wrap gap-3"><Magnetic onClick={() => (location.hash = "#issue")} className="fy-primary">أصدر وثيقة موقّعة</Magnetic><a href="#app" className="fy-ghost fy-focus inline-flex h-12 items-center rounded-full px-7 font-medium">افتح التطبيق</a></div>
-        </div>
-        <HeroVisual />
-      </section>
-      <section className="grid gap-6 border-t border-[var(--border)] py-12 md:grid-cols-[.8fr_1.2fr]"><h2 className="text-[26px] font-bold leading-[1.5]">ورقة مختومة لا تثبت شيئاً.</h2><p className="max-w-[60ch] text-[17px] leading-[2] text-muted-foreground">يصعب على من يستلم شهادة أن يعرف إن كانت أصلية أو مُعدّلة، والتحقق عادةً يعني الاتصال بالجهة والانتظار. التوقيع الرقمي يجعل الوثيقة تشهد على نفسها.</p></section>
-      <section className="border-t border-[var(--border)] py-12"><h2 className="text-[26px] font-bold">كيف يعمل، في ثلاث خطوات</h2>
-        <ol className="relative mt-8 grid gap-8 before:absolute before:inset-y-2 before:start-[17px] before:w-[2px] before:bg-[var(--border)] md:grid-cols-3 md:before:hidden">{LAND_STEPS.map((x, i) => <li key={i} className="relative flex gap-5 md:block"><span className="fy-primary relative z-10 grid h-9 w-9 flex-none place-items-center rounded-full font-bold">{i + 1}</span><div className="md:mt-4"><h3 className="text-[19px] font-semibold">{x[0]}</h3><p className="mt-1.5 leading-[1.95] text-muted-foreground">{x[1]}</p></div></li>)}</ol></section>
-      <section className="grid gap-6 border-t border-[var(--border)] py-12 md:grid-cols-[.8fr_1.2fr]"><div><h2 className="text-[26px] font-bold">حدود صريحة</h2><p className="mt-2 text-muted-foreground">نقولها قبل أن تسأل.</p></div><ul className="grid gap-3">{LAND_LIMITS.map((x) => <li key={x} className="flex gap-3 leading-[1.9]"><span className="mt-[13px] h-1.5 w-1.5 flex-none rounded-full bg-[var(--fy-mark)]" /><span className="text-muted-foreground">{x}</span></li>)}</ul></section>
-      <section className="fy-hero relative mb-8 rounded-[28px] px-6 py-10 sm:px-10"><h2 className="text-[26px] font-bold">ابدأ بتوقيع أول وثيقة</h2><p className="mt-2 max-w-[50ch] leading-[1.9] opacity-80">لا حساب ولا تثبيت.</p><a href="#issue" className="relative z-10 mt-5 inline-flex h-12 items-center rounded-full bg-white px-7 font-semibold text-[#14202a] transition-transform active:scale-[.97]">أصدر وثيقة موقّعة</a></section>
-    </motion.div>
-  );
-}
-
 export default function App() {
   const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("khatm-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("khatm-accent") || "#1d7347");
   const [stats, setStats] = useState<any>(C.getStats()), [reg, setReg] = useState<any>(null), [rev, setRev] = useState<any>(null);
@@ -361,6 +324,7 @@ export default function App() {
   useEffect(() => { if (parsed) { /* count once per result view */ } }, [parsed]);
   const counted = useRef("");
   const onDone = () => { if (parsed && counted.current !== parsed.raw) { counted.current = parsed.raw; C.verifyLink(parsed).then((r) => { C.bump(r.state); refresh(); }); } };
+  if (landing) return <MotionConfig reducedMotion="user"><style>{FONT_CSS}</style><Land /></MotionConfig>;
   return (
     <MotionConfig reducedMotion="user">
       <style>{STYLE}{FONT_CSS}</style>
@@ -375,7 +339,6 @@ export default function App() {
             </header>
             <main>
               <AnimatePresence mode="wait">
-                {landing ? <Landing key="l" /> : null}
                 {!landing && view === "verify" ? <VerifyView key={"v" + (parsed ? parsed.raw.slice(-12) : "")} parsed={parsed} stats={stats} refresh={onDone} issuers={reg?.issuers?.length || 0} revoked={rev?.revoked?.length || 0} /> : null}
                 {!landing && view === "issue" ? <IssueView key="i" /> : null}
                 {!landing && view === "registry" ? <RegistryView key="r" reg={reg} rev={rev} /> : null}

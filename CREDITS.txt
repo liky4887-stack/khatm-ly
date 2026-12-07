@@ -1,1 +1,3 @@
 Wordmark: outlined vector artwork set in Thmanyah Serif Display (logo use only; no font file or @font-face is included anywhere). Body font: Readex Pro (OFL). Display: Aref Ruqaa, Amiri (OFL). Icons: original set. qrcode-generator MIT, jsQR Apache-2.0. Design credit per footer.
+
+Landing page (v2): the layout idea of each landing page was inspired by four reference components supplied by the owner (a hero with a giant wordmark and floating tab nav, an editorial outlined-name hero with a card carousel, a scroll-driven story with focus-pull titles, and a notebook-style hero). The code is original: no source code from those references is included. The remote video and image assets used by the references are not used.
