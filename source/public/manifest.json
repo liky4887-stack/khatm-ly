@@ -1,0 +1,1 @@
+{"name": "ختم - توثيق الوثائق", "short_name": "ختم", "lang": "ar", "dir": "rtl", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#e9ebe9", "theme_color": "#0f3d27", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}
