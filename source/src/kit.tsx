@@ -158,7 +158,7 @@ export function Magnetic({ children, className = "", onClick, label }: { childre
   );
 }
 
-export function useCountUp(to: number, { duration = 1.4, delay = 0.4 }: { duration?: number; delay?: number } = {}) {
+export function useCountUp(to: number, { duration = 0.6, delay = 0.1 }: { duration?: number; delay?: number } = {}) {
   const reduce = useReducedMotion();
   const [v, setV] = useState(reduce ? to : 0);
   const cur = useRef(reduce ? to : 0);
@@ -200,7 +200,7 @@ export function Card({ children, className = "", area, label, lift, as = "sectio
     <Comp
       variants={cardV}
       aria-label={label}
-      whileHover={lift ? { y: -4, transition: { duration: 0.45, ease: E_OUT } } : undefined}
+      whileHover={lift ? { y: -2, transition: { duration: 0.2, ease: E_OUT } } : undefined}
       style={area ? { gridArea: area } : undefined}
       className={`relative min-w-0 rounded-[20px] bg-card p-[18px] shadow-[var(--fy-shadow)] sm:p-5 ${className}`}
     >
