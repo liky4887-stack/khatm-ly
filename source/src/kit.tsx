@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, animate, motion, useAnimate, useMotionValue, useReducedMotion, useSpring, type Variants } from "motion/react";
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "./icons";
 export const E_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const E_P4: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export const E_IN: [number, number, number, number] = [0.4, 0, 1, 1];
@@ -278,12 +278,12 @@ export function ViewHead({ title, sub, id, children }: { title: string; sub: str
   );
 }
 export const FONT_CSS = `
-@font-face{font-family:"Plex";font-weight:400;font-display:swap;src:url(./fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:"Plex";font-weight:500;font-display:swap;src:url(./fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:"Plex";font-weight:600;font-display:swap;src:url(./fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:"Plex";font-weight:700;font-display:swap;src:url(./fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:"Plex";font-weight:400;font-display:swap;src:url(./fonts/ibm-plex-sans-arabic-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
-@font-face{font-family:"Plex";font-weight:500 700;font-display:swap;src:url(./fonts/ibm-plex-sans-arabic-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Plex";font-weight:400;font-display:swap;src:url(./fonts/readex-pro-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Plex";font-weight:500;font-display:swap;src:url(./fonts/readex-pro-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Plex";font-weight:600;font-display:swap;src:url(./fonts/readex-pro-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Plex";font-weight:700;font-display:swap;src:url(./fonts/readex-pro-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Plex";font-weight:400;font-display:swap;src:url(./fonts/readex-pro-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Plex";font-weight:500 700;font-display:swap;src:url(./fonts/readex-pro-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:"Aref";font-weight:700;font-display:swap;src:url(./fonts/aref-ruqaa-arabic-700-normal.woff2) format("woff2")}
 .fy-root{font-family:"Plex","Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.7}
 .font-display{font-family:"Aref","Plex",serif}

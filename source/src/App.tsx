@@ -1,6 +1,7 @@
+import { WM } from "./wm";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Bell, Check, FileCheck2, FilePlus2, Moon, ScanLine, ScrollText, Settings, ShieldAlert, ShieldCheck, ShieldQuestion, Sun, X, Copy, Download, ImageUp, Camera, Lock, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Bell, Check, FileCheck2, FilePlus2, Moon, ScanLine, ScrollText, Settings, ShieldAlert, ShieldCheck, ShieldQuestion, Sun, X, Copy, Download, ImageUp, Camera, Lock, type LucideIcon } from "./icons";
 import { STYLE, FONT_CSS, E_OUT, E_INOUT, viewV, cardV, fileV, Card, CardTitle, Chip, Seg, Magnetic, CountUp, ViewHead } from "./kit";
 import * as C from "./core";
 
@@ -24,7 +25,7 @@ function Logo({ className = "" }: { className?: string }) {
     </svg>
   );
 }
-const Wordmark = ({ size = 30 }: { size?: number }) => <span className="fy-wm" style={{ fontSize: size }}>ختم</span>;
+const Wordmark = WM;
 const scrollTop = () => window.scrollTo(0, 0);
 const copy = (t: string) => navigator.clipboard?.writeText(t).catch(() => {});
 
@@ -339,7 +340,7 @@ export default function App() {
             </main>
             <footer className="mt-8 border-t border-[var(--border)] px-1 pt-4 text-[13px] leading-[1.9] text-[var(--fy-faint)]">
               <p>ختم نموذج أولي مفتوح المصدر. لا خادم ولا تتبع.</p>
-              <p>التصميم مبني على قطعة مجانية «Project Management Dashboard» من Code and Chill (21st.dev)، بإعادة تخصيص كاملة. الخطوط: IBM Plex Sans Arabic وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
+              <p>التصميم مبني على قطعة مجانية «Project Management Dashboard» من Code and Chill (21st.dev)، بإعادة تخصيص كاملة. الخطوط: Readex Pro وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
             </footer>
           </div>
         </div>

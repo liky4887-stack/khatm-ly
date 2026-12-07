@@ -1,1 +1,1 @@
-ثيم التصميم: قطعة مجانية من Code and Chill (21st.dev). الخطوط مفتوحة المصدر (OFL).
+Wordmark: outlined vector artwork set in Thmanyah Serif Display (logo use only; no font file or @font-face is included anywhere). Body font: Readex Pro (OFL). Display: Aref Ruqaa, Amiri (OFL). Icons: original set. qrcode-generator MIT, jsQR Apache-2.0. Design credit per footer.
