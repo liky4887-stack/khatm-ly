@@ -1,0 +1,15 @@
+{
+ "issuer": "demo-issuer",
+ "name": "جهة تجريبية (مثال)",
+ "jwk": {
+  "key_ops": [
+   "sign"
+  ],
+  "ext": true,
+  "kty": "EC",
+  "x": "i07zCDAvY8LdUEX1JeyMbSIs63lBhIOH_fg_diObMoI",
+  "y": "wqMYw5w5cpu-up1Hs72Kz3vEgl8F49iho9TzVW6JHWU",
+  "crv": "P-256",
+  "d": "xxEZTfSAlJk2_sh2wZ1y3MwGGimvo64pSxyRe1x3qa4"
+ }
+}

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14365d">
+<meta name="referrer" content="no-referrer">
+<title>ختم | توثيق الشهادات والوثائق في ليبيا</title>
+<meta name="description" content="وثيقة موقّعة رقمياً برمز QR: امسح وتحقق في ثانية إن كانت أصلية أو متلاعباً بها، بدون خادم وبدون إنترنت بعد أول تحميل.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">ختم <small>Khatm</small></div>
+  <nav class="tabs" aria-label="التنقل">
+    <a href="#" id="tab-verify">تحقق</a>
+    <a href="#issue" id="tab-issue">إصدار</a>
+  </nav>
+</header>
+
+<main id="home" hidden>
+  <section class="card">
+    <h1>هل هذه الوثيقة أصلية؟</h1>
+    <p class="lead">الصق رابط الوثيقة أو امسح رمز QR بكاميرا الجوال. التحقق يتم داخل جهازك.</p>
+    <form id="pasteform">
+      <label>رابط الوثيقة
+        <input id="paste" dir="ltr" inputmode="url" placeholder="https://…#v=…">
+      </label>
+      <button class="btn primary" type="submit">تحقق</button>
+    </form>
+    <p class="err" id="home-err" role="alert" hidden></p>
+  </section>
+  <section class="card">
+    <h2>جرّب أمثلة (كلها بيانات تجريبية)</h2>
+    <div class="actions" id="examples"></div>
+    <p class="hint">كل الأمثلة موقّعة من «جهة تجريبية» لا تمثل أي جهة حقيقية.</p>
+  </section>
+  <section class="card note">
+    <h2>كيف يعمل؟</h2>
+    <p>الجهة المُصدِرة توقّع الوثيقة بمفتاح خاص (ECDSA P-256). الرمز يحمل البيانات والتوقيع. عند الفحص نتأكد أن التوقيع يطابق البيانات، وأن الجهة مسجّلة في سجل الجهات، وأن الوثيقة غير ملغاة.</p>
+  </section>
+</main>
+
+<main id="result" hidden>
+  <section class="card">
+    <div id="state" class="state" role="status"></div>
+    <dl class="facts" id="facts"></dl>
+    <div class="meta" id="meta"></div>
+    <div class="actions">
+      <button id="tamper" class="btn ghost" type="button" hidden>تجربة التلاعب: غيّر حرفاً وأعد الفحص</button>
+      <a class="btn ghost" href="#">تحقق من وثيقة أخرى</a>
+    </div>
+  </section>
+</main>
+
+<main id="issue" hidden>
+  <section class="card" id="step-key">
+    <h1>إصدار وثيقة موقّعة</h1>
+    <p class="lead">الخطوة 1: مفتاح الجهة. المفتاح الخاص يبقى على جهازك ولا يُرسل إلى أي مكان.</p>
+    <div class="row">
+      <label>معرّف الجهة (إنجليزي)
+        <input id="k-id" dir="ltr" maxlength="30" placeholder="مثال: my-university">
+      </label>
+      <label>اسم الجهة
+        <input id="k-name" maxlength="60" placeholder="مثال: جامعة المثال">
+      </label>
+    </div>
+    <button id="k-gen" class="btn primary" type="button">إنشاء مفتاح جديد</button>
+    <label class="filebtn btn ghost">تحميل ملف مفتاح موجود
+      <input id="k-file" type="file" accept="application/json,.json" hidden>
+    </label>
+    <button id="k-demo" class="btn ghost" type="button">استخدام الجهة التجريبية (للتجربة فقط)</button>
+    <p class="err" id="k-err" role="alert" hidden></p>
+    <div id="k-info" hidden>
+      <div class="summary" id="k-sum"></div>
+      <p class="warn" id="k-reg-warn" hidden></p>
+      <button id="k-dl" class="btn ghost" type="button">حفظ ملف المفتاح الخاص (احتفظ به بأمان)</button>
+      <button id="k-copy" class="btn ghost" type="button">نسخ سطر السجل (issuers.json)</button>
+    </div>
+  </section>
+
+  <section class="card" id="step-doc" hidden>
+    <p class="lead">الخطوة 2: بيانات الوثيقة</p>
+    <form id="docform" autocomplete="off">
+      <label>نوع الوثيقة
+        <select id="d-type">
+          <option>شهادة جامعية</option><option>شهادة تدريب</option><option>خطاب عمل</option>
+          <option>تقرير طبي</option><option>إيصال</option><option>أخرى</option>
+        </select>
+      </label>
+      <label>اسم صاحب الوثيقة *
+        <input id="d-name" maxlength="60" required>
+      </label>
+      <label>العنوان / المؤهل *
+        <input id="d-title" maxlength="80" required placeholder="مثال: بكالوريوس علوم الحاسوب">
+      </label>
+      <div class="row">
+        <label>تاريخ الوثيقة *
+          <input id="d-date" type="date" required>
+        </label>
+        <label>الرقم المرجعي *
+          <input id="d-serial" dir="ltr" maxlength="24" required placeholder="EX-0001">
+        </label>
+      </div>
+      <p class="err" id="d-err" role="alert" hidden></p>
+      <button class="btn primary" type="submit">توقيع وإنشاء الوثيقة</button>
+    </form>
+  </section>
+
+  <section class="card" id="step-out" hidden>
+    <div class="cert" id="cert">
+      <div class="cert-head">وثيقة موثّقة رقمياً</div>
+      <div class="cert-body" id="cert-body"></div>
+      <div class="qrbox"><div id="qr" aria-label="رمز QR للتحقق"></div></div>
+      <div class="cert-foot" id="cert-foot"></div>
+    </div>
+    <input id="o-link" class="linkbox" readonly dir="ltr">
+    <div class="actions">
+      <button id="o-copy" class="btn primary" type="button">نسخ رابط التحقق</button>
+      <a id="o-open" class="btn ghost">فتح صفحة التحقق</a>
+      <button id="o-print" class="btn ghost" type="button">طباعة / حفظ PDF</button>
+    </div>
+    <p class="hint" id="o-copied" hidden>تم النسخ</p>
+  </section>
+</main>
+
+<footer>
+  <p>ختم نموذج أولي. التوقيع يثبت أن الوثيقة لم تتغير وأنها صدرت عمّن يملك المفتاح. أما أن الجهة نفسها حقيقية فيعتمد على سجل جهات تديره سلطة موثوقة، والسجل الحالي تجريبي.</p>
+  <p>qrcode-generator (MIT) · WebCrypto المدمج في المتصفح · لا خادم ولا تتبع</p>
+</footer>
+<script src="vendor/qrcode.js"></script>
+<script src="demo-links.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
