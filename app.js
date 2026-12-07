@@ -138,8 +138,8 @@
   function scanImage(file) {
     var img = new Image(); img.onload = function () {
       var cv = document.createElement("canvas"), sc = Math.min(1, 1600 / Math.max(img.width, img.height));
-      cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
-      var cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, cv.width, cv.height);
+      var pw = Math.round(img.width * sc), ph = Math.round(img.height * sc), pad = 48; cv.width = pw + pad * 2; cv.height = ph + pad * 2;
+      var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, pad, pad, pw, ph);
       var d = cx.getImageData(0, 0, cv.width, cv.height), r = jsQR(d.data, d.width, d.height, { inversionAttempts: "attemptBoth" });
       URL.revokeObjectURL(img.src);
       if (!r) return homeErr("لم نجد رمز QR في الصورة. جرّب صورة أوضح.");

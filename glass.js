@@ -8,3 +8,5 @@
   });
   document.addEventListener("pointerout",function(e){var t=e.target.closest&&e.target.closest(".tilt");if(t)t.style.transform="";});
 })();
+/* pointer spotlight on glass cards */
+(function(){document.addEventListener("pointermove",function(e){var g=e.target.closest&&e.target.closest(".glass");if(!g)return;var r=g.getBoundingClientRect();g.style.setProperty("--mx",(e.clientX-r.left)+"px");g.style.setProperty("--my",(e.clientY-r.top)+"px");});})();

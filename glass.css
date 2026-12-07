@@ -15,9 +15,9 @@
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%;color-scheme:dark;background:#0b1620}
+html{-webkit-text-size-adjust:100%;color-scheme:dark}
 body{margin:0;min-height:100vh;color:var(--ink);font-family:"Plex","Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7;
-  background:radial-gradient(120% 90% at 20% 0%,#1b3046,#0f1c2a 55%,#09121b) fixed;overflow-x:hidden}
+  background:radial-gradient(120% 90% at 20% 0%,#1b3046,#0f1c2a 55%,#09121b);overflow-x:hidden}
 /* aurora */
 .aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform}
@@ -91,7 +91,7 @@ select option{background:#0f1c2a;color:#f3f6fa}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* verdict seal */
 .verdict{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 0 8px}
-.seal{width:112px;height:112px;margin-bottom:10px;overflow:visible}
+.seal{width:112px;height:112px;margin-bottom:10px}
 .seal .ring{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:302;animation:draw 1s .1s var(--ease) forwards}
 .seal .mark{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90;animation:draw .6s .8s var(--ease) forwards}
 .seal .halo{animation:pulse 2.8s 1.2s ease-in-out infinite;transform-origin:center}
@@ -102,3 +102,39 @@ select option{background:#0f1c2a;color:#f3f6fa}
 .verdict p{margin:4px 0 0;color:var(--mut);font-size:.92rem}
 .spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--gold2);animation:spin .8s linear infinite;margin:30px auto}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== v2 typography + depth =====
+   Display: Aref Ruqaa (OFL-1.1). Text serif: Amiri (OFL-1.1). UI: IBM Plex Sans Arabic (OFL-1.1). All bundled. */
+@font-face{font-family:"Aref";font-weight:400;font-display:swap;src:url(fonts/aref-ruqaa-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Aref";font-weight:700;font-display:swap;src:url(fonts/aref-ruqaa-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Amiri";font-weight:400;font-display:swap;src:url(fonts/amiri-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Amiri";font-weight:700;font-display:swap;src:url(fonts/amiri-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+:root{--display:"Aref","Plex","Noto Naskh Arabic",serif;--serif:"Amiri","Plex","Noto Naskh Arabic",serif}
+body{font-size:16.5px;letter-spacing:0;font-feature-settings:"kern","liga","calt"}
+h1,.display{font-family:var(--display);font-weight:700;font-size:clamp(2.1rem,9vw,2.9rem);line-height:1.55;letter-spacing:0;margin:0 0 10px}
+.hero h1{font-size:clamp(2.3rem,10.5vw,3.3rem);line-height:1.5}
+h1 .gold{filter:drop-shadow(0 6px 22px rgba(224,174,94,.35))}
+h2{font-size:1.1rem;font-weight:600;display:flex;align-items:center;gap:10px;margin:0 0 10px}
+h2::before{content:"";flex:none;width:7px;height:7px;transform:rotate(45deg);background:linear-gradient(135deg,var(--gold1),var(--gold3));border-radius:1px;box-shadow:0 0 10px rgba(224,174,94,.6)}
+.lead{font-size:1.08rem;line-height:1.95;color:#b7c5d4}
+.eyebrow{letter-spacing:.02em;font-size:.8rem;padding:3px 14px;background:linear-gradient(180deg,rgba(224,174,94,.2),rgba(224,174,94,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.wm{font-family:var(--display);font-weight:700;font-size:1.9rem;line-height:1;letter-spacing:0;padding-top:4px;background:linear-gradient(100deg,#fff1cf 10%,#f1c274 40%,#c98f3c 62%,#f7deac 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s ease-in-out infinite;filter:drop-shadow(0 4px 14px rgba(224,174,94,.35))}
+@keyframes sheen{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.brand svg{width:40px;height:40px}
+.brand{gap:12px}
+.glass{background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 55%,rgba(255,255,255,.07));box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 -1px 0 rgba(0,0,0,.25) inset,0 30px 70px -10px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.25);overflow:hidden}
+.glass::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--mx,80%) var(--my,0%),rgba(247,222,172,.13),transparent 55%);opacity:.9;transition:opacity .4s}
+.glass>*{position:relative}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(160deg,rgba(247,222,172,.55),rgba(255,255,255,.05) 35%,rgba(255,255,255,.04) 65%,rgba(224,174,94,.3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.btn{border-radius:18px;padding:15px 18px;font-size:1.02rem;letter-spacing:0}
+.btn.gold{text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.fact dt{font-size:.82rem;letter-spacing:.02em}.fact dd{font-size:1.02rem}
+input,select,textarea{border-radius:16px;padding:14px 16px;background:rgba(6,13,21,.5);box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+label{font-size:.86rem;letter-spacing:.01em}
+.footer{padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+.reveal{animation-duration:.9s}
+.reveal:nth-child(4){animation-delay:.24s}.reveal:nth-child(5){animation-delay:.32s}.reveal:nth-child(6){animation-delay:.4s}
+@media(prefers-reduced-motion:reduce){.wm{animation:none}}
+.wm{font-size:2.3rem;line-height:1.5;padding:2px 4px 0;margin-top:-6px}
+.brand{align-items:center}
+.wm{line-height:1.9;padding:6px 4px 0;margin:0}
