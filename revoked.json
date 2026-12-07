@@ -1,10 +1,4 @@
 {
  "updated": "2026-12-07",
- "revoked": [
-  {
-   "issuer": "demo-issuer",
-   "serial": "EX-0002",
-   "reason": "مثال: ألغيت لأن البيانات كانت خاطئة"
-  }
- ]
+ "revoked": []
 }

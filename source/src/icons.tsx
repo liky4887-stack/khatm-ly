@@ -39,3 +39,5 @@ export const Coins = mk("M3 8a6 3 0 1012 0A6 3 0 003 8z", "M3 8a6 3 0 1012 0A6 3
 export const LayoutDashboard = mk("M3 3h8v10H3z", "M3 3h8v10H3zM14 3h7v6h-7zM14 12h7v9h-7zM3 16h8v5H3z");
 export const Receipt = mk("M5 3h14v18l-3.500-2-3.500 2-3.500-2L5 21z", "M5 3h14v18l-3.500-2-3.500 2-3.500-2L5 21zM9 8h6M9 12h6");
 export const SquarePlus = mk("M4 4h16v16H4z", "M4 4h16v16H4zM12 8v8M8 12h8");
+export const Share2 = mk("M3 6h9v12H3z", "M3 6h9v12H3zM12 12h9M17 8l4 4-4 4");
+export const Upload = mk("", "M12 16V4M7 8l5-5 5 5M4 20h16");

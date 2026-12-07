@@ -15,7 +15,10 @@ export function parseLink(h: string): Parsed | null {
 }
 export const linkHash = (arr: any[], sig: Uint8Array | ArrayBuffer) => "v=" + b64uEnc(enc.encode(JSON.stringify(arr))) + "." + b64uEnc(sig);
 const getJson = (u: string) => fetch(u, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
-export const loadRegistry = () => getJson("issuers.json").catch(() => null);
+const LK = "khatm-issuers";
+const localIssuers = (): any[] => { try { const a = JSON.parse(localStorage.getItem(LK) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
+export function addLocalIssuer(k: any) { const a = localIssuers().filter((x) => x.id !== k.issuer); a.push({ id: k.issuer, name: k.name, fingerprint: k.fp, jwk: pubOf(k.jwk), local: true }); localStorage.setItem(LK, JSON.stringify(a)); }
+export const loadRegistry = () => getJson("issuers.json").catch(() => null).then((r) => { const loc = localIssuers(); if (!r && !loc.length) return r; const base = r && Array.isArray(r.issuers) ? r : { issuers: [] }; return { ...base, issuers: [...base.issuers, ...loc.filter((l) => !base.issuers.some((b: any) => b.id === l.id))] }; });
 export const loadRevoked = () => getJson("revoked.json").catch(() => null);
 export type Result = { arr: string[]; reg: any; rev: any; issuer: any; state: "valid" | "tampered" | "revoked" | "unknown"; detail: string };
 export async function verifyLink(p: Parsed): Promise<Result> {
@@ -32,7 +35,7 @@ export async function verifyLink(p: Parsed): Promise<Result> {
     const rv = rev && Array.isArray(rev.revoked) ? rev.revoked.find((x: any) => x.issuer === id && x.serial === a[6]) : null;
     if (rv) { out.state = "revoked"; out.detail = "التوقيع سليم لكن الجهة ألغت هذه الوثيقة." + (rv.reason ? " السبب: " + rv.reason : ""); return out; }
     if (!rev) out.detail = "تنبيه: تعذر تحميل قائمة الإلغاء، لم يُتحقق من الإلغاء.";
-    out.state = "valid"; return out;
+    out.state = "valid"; if (iss.local) out.detail = "التوقيع سليم، لكن الجهة مضافة على هذا الجهاز فقط وليست في سجل المستودع."; return out;
   } catch { out.state = "tampered"; out.detail = "تعذر فحص التوقيع."; return out; }
 }
 export type Key = { issuer: string; name: string; jwk: any; fp: string };

@@ -1,13 +1,14 @@
 import { WM } from "./wm";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Bell, Check, FileCheck2, FilePlus2, Moon, ScanLine, ScrollText, Settings, ShieldAlert, ShieldCheck, ShieldQuestion, Sun, X, Copy, Download, ImageUp, Camera, Lock, type LucideIcon } from "./icons";
+import { ArrowUpRight, Bell, Check, FileCheck2, FilePlus2, Moon, ScanLine, ScrollText, Settings, ShieldAlert, ShieldCheck, ShieldQuestion, Sun, X, Copy, Download, ImageUp, Camera, Lock, Share2, Upload, type LucideIcon } from "./icons";
 import { STYLE, FONT_CSS, E_OUT, E_INOUT, viewV, cardV, fileV, Card, CardTitle, Chip, Seg, Magnetic, CountUp, ViewHead } from "./kit";
 import * as C from "./core";
+import { exportBackup, importBackup, downloadQr, waUrl } from "./extras";
 
 type View = "verify" | "issue" | "registry" | "settings";
 const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
-  { id: "verify", label: "تحقق", icon: ScanLine, hash: "" },
+  { id: "verify", label: "تحقق", icon: ScanLine, hash: "#app" },
   { id: "issue", label: "إصدار", icon: FilePlus2, hash: "#issue" },
   { id: "registry", label: "السجل", icon: ScrollText, hash: "#registry" },
   { id: "settings", label: "الإعدادات", icon: Settings, hash: "#settings" },
@@ -108,8 +109,7 @@ function ResultCard({ p, onDone }: { p: C.Parsed; onDone: () => void }) {
         <motion.span initial={{ scale: 0.4, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", bounce: 0.35, duration: 0.7 }} className={`grid h-24 w-24 place-items-center rounded-full ${V.cls}`}><Icon className="h-12 w-12" strokeWidth={1.6} /></motion.span>
         <h2 id="verdict" className="mt-4 font-display text-[28px] font-bold leading-[1.5]">{V.title}</h2>
         <p className="text-muted-foreground">{r.detail || V.sub}</p>
-        {r.state === "valid" && r.issuer?.demo ? <span className="mt-3 rounded-full bg-[var(--fy-amber-bg)] px-3.5 py-1 text-[13px] font-medium text-[var(--fy-amber)]">الجهة تجريبية: عرض توضيحي وليس وثيقة حقيقية</span> : null}
-      </div>
+              </div>
       <dl className="mt-4">
         <Fact k="صاحب الوثيقة" v={pre + a[3]} /><Fact k="العنوان / المؤهل" v={pre + a[4]} /><Fact k="نوع الوثيقة" v={pre + a[2]} /><Fact k="تاريخ الوثيقة" v={a[5]} /><Fact k="الرقم المرجعي" v={a[6]} />
         <Fact k="الجهة المُصدِرة" v={r.issuer ? `${r.issuer.name} (${a[1]})` : `${a[1]} (غير مسجّلة)`} />
@@ -118,7 +118,7 @@ function ResultCard({ p, onDone }: { p: C.Parsed; onDone: () => void }) {
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         {r.state === "valid" ? <button id="tamper" type="button" onClick={() => { const b = a.slice(), n = b[3]; b[3] = n.slice(0, -1) + (n.slice(-1) === "ا" ? "ب" : "ا"); location.hash = C.linkHash(b, p.sig); }} className="fy-ghost fy-focus h-12 rounded-full px-5 font-medium">جرّب التلاعب: غيّر حرفاً</button> : null}
         <button type="button" onClick={() => { copy(C.baseUrl() + "#" + p.raw); setCopied(true); setTimeout(() => setCopied(false), 1600); }} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full px-5 font-medium"><Copy className="h-4 w-4" />{copied ? "تم النسخ" : "نسخ رابط التحقق"}</button>
-        <a href="#" className="fy-primary fy-focus flex h-12 items-center justify-center rounded-full px-5 font-medium">فحص وثيقة أخرى</a>
+        <a href="#app" className="fy-primary fy-focus flex h-12 items-center justify-center rounded-full px-5 font-medium">فحص وثيقة أخرى</a>
       </div>
     </Card>
   );
@@ -137,8 +137,6 @@ function VerifyView({ parsed, stats, refresh, issuers, revoked }: { parsed: C.Pa
         const tick = () => { if (!run.current) return; if (v.readyState === v.HAVE_ENOUGH_DATA) { cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0); const d = cx.getImageData(0, 0, cv.width, cv.height), r = C.jsQR(d.data, d.width, d.height); if (r?.data && go(r.data)) return; } requestAnimationFrame(tick); }; tick(); }, 50);
     } catch { setErr("لم نتمكن من فتح الكاميرا. اسمح بالوصول أو استخدم «مسح من صورة»."); }
   };
-  const L: any = (window as any).DEMO_LINKS || {};
-  const ex = [["valid", "وثيقة صحيحة", "bg-[var(--fy-700)]"], ["revoked", "وثيقة ملغاة", "bg-[var(--fy-rose)]"], ["tampered", "وثيقة تم التلاعب بها", "bg-[var(--fy-rose)]"], ["unknown", "جهة غير معروفة", "bg-[var(--fy-amber)]"]].filter((x) => L[x[0]]);
   const hist = C.getHist();
   return (
     <motion.div key="verify" variants={viewV} initial="hidden" animate="show" exit="exit">
@@ -148,7 +146,7 @@ function VerifyView({ parsed, stats, refresh, issuers, revoked }: { parsed: C.Pa
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard hero title="فحوصات على هذا الجهاز" value={stats.total || 0} note="يُحفظ العدّاد في متصفحك فقط" icon={ScanLine} />
             <StatCard title="وثائق موثّقة" value={stats.valid || 0} note="فُحصت وكانت أصلية" icon={FileCheck2} />
-            <StatCard title="جهات في السجل" value={issuers} note="السجل الحالي تجريبي" icon={ScrollText} />
+            <StatCard title="جهات في السجل" value={issuers} note="المسجّلة في المستودع وعلى هذا الجهاز" icon={ScrollText} />
             <StatCard title="وثائق ملغاة" value={revoked} note="في قائمة الإلغاء" icon={ShieldAlert} />
           </div>
           <Card>
@@ -166,9 +164,9 @@ function VerifyView({ parsed, stats, refresh, issuers, revoked }: { parsed: C.Pa
           </Card>
           <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
             <Card>
-              <CardTitle>جرّب أمثلة <span className="ms-2 rounded-full bg-[var(--fy-amber-bg)] px-2.5 py-0.5 align-middle text-[12px] font-medium text-[var(--fy-amber)]">بيانات تجريبية</span></CardTitle>
-              <ul id="examples" className="mt-3 grid gap-2">{ex.map((x) => <li key={x[0]}><a href={L[x[0]]} className="fy-focus flex items-center gap-3 rounded-2xl bg-muted px-4 py-3 transition-colors hover:bg-[var(--fy-soft)]"><span className={`h-2.5 w-2.5 rounded-full ${x[2]}`} />مثال: {x[1]}<ArrowUpRight className="ms-auto h-4 w-4 text-[var(--fy-faint)] rtl:-scale-x-100" /></a></li>)}</ul>
-              <p className="mt-3 text-[13px] leading-[1.8] text-[var(--fy-faint)]">كلها موقّعة من «جهة تجريبية» لا تمثل أي جهة حقيقية.</p>
+              <CardTitle>كيف تبدأ</CardTitle>
+              <ol className="mt-3 grid gap-2 text-[15px] leading-[1.9] text-muted-foreground"><li>١. من «إصدار» أنشئ مفتاح جهتك ووقّع وثيقة.</li><li>٢. شارك رابطها أو رمز QR مع صاحبها.</li><li>٣. أي شخص يلصق الرابط أو يمسح الرمز هنا فيعرف إن كانت الوثيقة أصلية أم عُدّلت أم أُلغيت.</li></ol>
+              <p className="mt-3 text-[13px] leading-[1.8] text-[var(--fy-faint)]">لا توجد وثائق جاهزة للتجربة عمداً، فكل ما تراه هنا من صنعك.</p>
             </Card>
             <Card>
               <CardTitle>آخر ما فحصتَه</CardTitle>
@@ -193,7 +191,7 @@ function IssueView() {
   const [mode, setMode] = useState<"one" | "batch" | "revoke">("one");
   const [f, setF] = useState({ type: "شهادة جامعية", name: "", title: "", date: C.today(), serial: "" }), [out, setOut] = useState<{ link: string; qr: string; a: string[] } | null>(null), [derr, setDerr] = useState("");
   const [bt, setBt] = useState(""), [bout, setBout] = useState<{ a: string[]; link: string; qr: string }[]>([]), [rs, setRs] = useState(""), [rr, setRr] = useState(""), [rout, setRout] = useState(""), [cp, setCp] = useState("");
-  const setK = async (k: C.Key) => { setKey(k); setErr(""); setWarn(""); try { const reg = await C.loadRegistry(); const x = reg?.issuers?.find((i: any) => i.id === k.issuer); if (!x) setWarn("هذه الجهة غير مسجّلة في issuers.json، فستظهر وثائقها «جهة غير معروفة». أضف سطر السجل عبر الجهة المشرفة على السجل."); else if (x.fingerprint !== k.fp) setWarn("تحذير: بصمة المفتاح لا تطابق المسجّلة لهذا المعرّف، فستفشل الوثائق في التحقق."); } catch {} };
+  const setK = async (k: C.Key) => { setKey(k); setErr(""); setWarn(""); try { const reg = await C.loadRegistry(); const x = reg?.issuers?.find((i: any) => i.id === k.issuer); if (!x) { C.addLocalIssuer(k); setWarn("أُضيفت هذه الجهة إلى سجل جهازك فقط، فتتحقق وثائقها هنا. ولكي يتحقق منها الآخرون يجب أن تُسجَّل في ملف issuers.json عبر الجهة المشرفة على السجل."); } else if (x.fingerprint !== k.fp) setWarn("تحذير: بصمة المفتاح لا تطابق المسجّلة لهذا المعرّف، فستفشل الوثائق في التحقق."); } catch {} };
   const save = (name: string, text: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
   const sign = async (a: string[]) => { const sig = await C.signArr(key!, a); const h = C.linkHash(a, sig), link = C.baseUrl() + "#" + h; return { a, link, qr: C.qrDataUrl(link, 5) }; };
   return (
@@ -209,7 +207,6 @@ function IssueView() {
           <div className="mt-4 flex flex-wrap gap-3">
             <Magnetic className="fy-primary" onClick={async () => { const id = kid.trim().toLowerCase(), nm = kname.trim(); if (!/^[a-z0-9][a-z0-9-]{1,29}$/.test(id)) return setErr("المعرّف: حروف إنجليزية صغيرة وأرقام وشرطة، من 2 إلى 30 حرفاً."); if (nm.length < 2) return setErr("اكتب اسم الجهة."); setK(await C.genKey(id, nm)); }}>إنشاء مفتاح جديد</Magnetic>
             <label className="fy-ghost fy-focus inline-flex h-12 cursor-pointer items-center rounded-full px-6 font-medium">تحميل ملف مفتاح<input type="file" accept="application/json,.json" hidden onChange={async (e) => { const fl = e.target.files?.[0]; if (!fl) return; try { setK(await C.keyFromObj(JSON.parse(await fl.text()))); } catch { setErr("ملف المفتاح غير صالح."); } }} /></label>
-            <button id="k-demo" type="button" className="fy-chip fy-focus h-12 rounded-full px-5 font-medium" onClick={async () => { try { const r = await fetch("docs/demo/demo-issuer-private.json"); setK(await C.keyFromObj(await r.json())); } catch { setErr("ملف المفتاح التجريبي غير متاح هنا."); } }}>الجهة التجريبية (للتجربة فقط)</button>
           </div>
           {err ? <p role="alert" className="mt-3 rounded-2xl bg-[var(--fy-rose-bg)] px-4 py-2.5 text-sm text-[var(--fy-rose)]">{err}</p> : null}
           {key ? <div className="mt-4"><Fact k="الجهة" v={`${key.name} (${key.issuer})`} /><div className="flex justify-between gap-4 py-3"><dt className="text-sm text-[var(--fy-faint)]">بصمة المفتاح</dt><dd dir="ltr" className="break-all text-end font-mono text-sm">{key.fp}</dd></div>
@@ -264,10 +261,12 @@ function Cert({ o, keyName }: { o: { link: string; qr: string; a: string[] }; ke
         <div id="qr" className="mx-auto mt-4 w-fit rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(90,60,10,.25)]"><img src={o.qr} alt="رمز QR للتحقق" className="h-[190px] w-[190px]" /></div>
         <p className="mt-2 text-xs text-[#7c5a1c]">امسح الرمز للتحقق من الأصالة</p>
       </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <button type="button" onClick={() => { copy(o.link); setC(true); setTimeout(() => setC(false), 1500); }} className="fy-primary fy-focus h-12 rounded-full font-medium">{c ? "تم النسخ" : "نسخ رابط التحقق"}</button>
         <a href={"#" + o.link.split("#")[1]} className="fy-ghost fy-focus flex h-12 items-center justify-center rounded-full font-medium">فتح صفحة التحقق</a>
         <button type="button" onClick={() => window.print()} className="fy-ghost fy-focus h-12 rounded-full font-medium">طباعة / حفظ PDF</button>
+        <button type="button" onClick={() => { if (!downloadQr(o.link, "khatm-qr.png")) alert("الرابط أطول من أن يحمله رمز QR."); }} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Download className="h-5 w-5" />حفظ رمز QR كصورة</button>
+        <a href={waUrl("وثيقتك الموقّعة، افتح الرابط للتحقق من أصالتها:\n" + o.link)} target="_blank" rel="noopener noreferrer" className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Share2 className="h-5 w-5" />إرسال عبر واتساب</a>
       </div>
     </Card>
   );
@@ -280,8 +279,8 @@ function RegistryView({ reg, rev }: { reg: any; rev: any }) {
       <ViewHead id="h-reg" title="سجل الجهات" sub="الجهات المسجّلة ومفاتيحها العامة، وقائمة الوثائق الملغاة. الملفان في المستودع ويُحدَّثان بطلب سحب." />
       <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
         <Card><CardTitle>الجهات</CardTitle>{reg?.note ? <p className="mt-2 rounded-2xl bg-[var(--fy-amber-bg)] px-4 py-2.5 text-sm text-[var(--fy-amber)]">{reg.note}</p> : null}
-          <ul className="mt-3 grid gap-2">{(reg?.issuers || []).map((i: any) => <li key={i.id} className="rounded-2xl bg-muted px-4 py-3"><p className="font-semibold">{i.name}{i.demo ? <span className="ms-2 text-xs text-[var(--fy-amber)]">تجريبية</span> : null}</p><p dir="ltr" className="break-all text-start text-xs text-[var(--fy-faint)]">{i.id} · {i.fingerprint}</p></li>)}</ul>
-          {!reg ? <p className="mt-3 text-muted-foreground">تعذر تحميل السجل.</p> : null}</Card>
+          <ul className="mt-3 grid gap-2">{(reg?.issuers || []).map((i: any) => <li key={i.id} className="rounded-2xl bg-muted px-4 py-3"><p className="font-semibold">{i.name}{i.local ? <span className="ms-2 text-xs text-[var(--fy-faint)]">على هذا الجهاز</span> : null}</p><p dir="ltr" className="break-all text-start text-xs text-[var(--fy-faint)]">{i.id} · {i.fingerprint}</p></li>)}</ul>
+          {reg && !(reg.issuers || []).length ? <p className="mt-3 leading-[1.9] text-muted-foreground">لا توجد جهات بعد. أنشئ مفتاحاً من «إصدار» لتظهر جهتك هنا.</p> : null}{!reg ? <p className="mt-3 text-muted-foreground">تعذر تحميل السجل.</p> : null}</Card>
         <Card><CardTitle>الوثائق الملغاة</CardTitle>
           <ul className="mt-3 grid gap-2">{(rev?.revoked || []).map((r: any) => <li key={r.issuer + r.serial} className="rounded-2xl bg-muted px-4 py-3"><p dir="ltr" className="text-start font-semibold">{r.issuer} / {r.serial}</p><p className="text-sm text-muted-foreground">{r.reason || "بدون سبب مذكور"}</p></li>)}</ul>
           {rev && !rev.revoked?.length ? <p className="mt-3 text-muted-foreground">لا توجد وثائق ملغاة.</p> : null}</Card>
@@ -290,6 +289,7 @@ function RegistryView({ reg, rev }: { reg: any; rev: any }) {
   );
 }
 function SettingsView({ dark, setDark, accent, setAccent }: { dark: boolean; setDark: (b: boolean) => void; accent: string; setAccent: (a: string) => void }) {
+  const [bk, setBk] = useState("");
   return (
     <motion.div key="settings" variants={viewV} initial="hidden" animate="show" exit="exit">
       <ViewHead id="h-set" title="الإعدادات" sub="المظهر وحدود المشروع." />
@@ -298,14 +298,56 @@ function SettingsView({ dark, setDark, accent, setAccent }: { dark: boolean; set
           <div className="mt-4"><Seg id="theme" label="السمة" value={dark ? "dark" : "light"} onChange={(v) => setDark(v === "dark")} options={[{ id: "light", label: "فاتح" }, { id: "dark", label: "داكن" }]} /></div>
           <p className="mb-2 mt-5 text-sm font-medium text-muted-foreground">اللون</p>
           <div className="flex gap-3">{ACCENTS.map((a) => <button key={a[0]} type="button" aria-label={a[1]} aria-pressed={accent === a[0]} onClick={() => setAccent(a[0])} className="fy-focus grid h-11 w-11 place-items-center rounded-full" style={{ background: a[0], boxShadow: accent === a[0] ? "0 0 0 3px var(--card),0 0 0 5px " + a[0] : undefined }}>{accent === a[0] ? <Check className="h-5 w-5 text-white" /> : null}</button>)}</div></Card>
+        <Card><CardTitle>نسخة احتياطية</CardTitle><p className="mt-2 leading-[1.9] text-muted-foreground">مفاتيح الجهات وسجلها المحلي وسجل فحوصاتك محفوظة في متصفحك فقط. احفظ نسخة في ملف. النسخة تحوي المفاتيح الخاصة فاحفظها في مكان آمن.</p>
+          <div className="mt-4 grid gap-3"><button id="bk-export" type="button" onClick={() => { const n = exportBackup("khatm-", "khatm-backup.json"); setBk(n ? "حُفظت النسخة (" + n + " عناصر)." : "لا توجد بيانات لحفظها بعد."); }} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Download className="h-4 w-4" />حفظ نسخة احتياطية</button>
+            <label className="fy-ghost fy-focus flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full font-medium"><Upload className="h-4 w-4" />استعادة من ملف<input id="bk-import" type="file" accept="application/json,.json" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; try { const n = await importBackup(f, "khatm-"); setBk("استُعيدت " + n + " عناصر. أعد فتح الصفحة."); } catch { setBk("الملف ليس نسخة احتياطية صالحة لهذا التطبيق."); } }} /></label>
+            {bk ? <p id="bk-msg" role="status" className="text-sm text-muted-foreground">{bk}</p> : null}</div></Card>
         <Card><CardTitle>حدود صريحة</CardTitle>
-          <ul className="mt-3 list-disc space-y-2 ps-5 leading-[1.9] text-muted-foreground"><li>التوقيع يثبت أن الوثيقة لم تتغير وأنها صدرت عمّن يملك المفتاح. أما أن الجهة حقيقية فيعتمد على سجل تديره سلطة موثوقة.</li><li>السجل الحالي تجريبي وفيه جهة واحدة تجريبية.</li><li>لا يوجد مستخدمون بعد، وهو نموذج أولي يعمل فعلاً.</li><li>الإلغاء يتطلب تحديث ملف revoked.json.</li></ul></Card>
+          <ul className="mt-3 list-disc space-y-2 ps-5 leading-[1.9] text-muted-foreground"><li>التوقيع يثبت أن الوثيقة لم تتغير وأنها صدرت عمّن يملك المفتاح. أما أن الجهة حقيقية فيعتمد على سجل تديره سلطة موثوقة.</li><li>سجل المستودع فارغ حتى تُضاف إليه جهة حقيقية. الجهات التي تنشئها هنا تُحفظ على جهازك فقط، فلا يراها غيرك.</li><li>لا يوجد مستخدمون بعد، وهو نموذج أولي يعمل فعلاً.</li><li>الإلغاء يتطلب تحديث ملف revoked.json.</li></ul></Card>
       </div>
     </motion.div>
   );
 }
 
 /* ---------------- app ---------------- */
+const LAND_STEPS = [["أنشئ مفتاح جهتك", "من صفحة الإصدار تنشئ مفتاحاً داخل متصفحك. المفتاح الخاص لا يغادر جهازك، فاحفظ نسخته."], ["وقّع وثيقة أو دفعة", "اكتب بيانات الشهادة فتخرج برابط ورمز QR موقّعين، ويمكن توقيع قائمة كاملة مرة واحدة."], ["يتحقق أي شخص", "يمسح الرمز أو يلصق الرابط فيرى فوراً: أصلية أم عُدّلت أم أُلغيت أم من جهة غير معروفة."]];
+const LAND_LIMITS = ["التوقيع يثبت أن الوثيقة لم تتغير وأنها صدرت ممن يملك المفتاح، ولا يثبت أن الجهة حقيقية.", "الاعتماد على جهة بعينها يحتاج سجلاً تديره سلطة موثوقة. سجل المستودع فارغ الآن.", "الجهات التي تضيفها من جهازك تُحفظ على جهازك فقط. نموذج أولي يعمل فعلاً، وليس له مستخدمون ولا جهات مسجّلة."];
+function HeroVisual() {
+  const [qr] = useState(() => { try { return C.qrDataUrl(location.href.split("#")[0], 4); } catch { return ""; } });
+  const line = (w: string) => <span className="block h-2.5 rounded-full bg-[var(--fy-soft)]" style={{ width: w }} />;
+  return (
+    <div aria-hidden="true" className="relative mx-auto w-full max-w-[380px]">
+      <div className="absolute -inset-4 -z-10 rounded-[36px] bg-[var(--fy-soft)] opacity-70 blur-2xl" />
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: E_OUT }} className="rounded-[26px] bg-card p-6 shadow-[var(--fy-shadow)]">
+        <div className="flex items-start justify-between"><div><p className="text-[12px] text-muted-foreground">شهادة موقّعة</p><div className="mt-2 grid gap-2">{line("130px")}{line("90px")}</div></div>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--fy-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--fy-text)]"><Check className="h-3.5 w-3.5" />وثيقة أصلية</span></div>
+        <div className="mt-5 grid gap-2.5">{["اسم الحامل", "الشهادة", "الجهة"].map((x) => <div key={x} className="flex items-center justify-between gap-6 text-[12px] text-muted-foreground"><span>{x}</span>{line("44%")}</div>)}</div>
+        <div className="mt-6 grid place-items-center">{qr ? <img alt="" src={qr} className="h-[120px] w-[120px] rounded-lg bg-white p-1.5" style={{ imageRendering: "pixelated" }} /> : null}</div>
+      </motion.div>
+    </div>
+  );
+}
+function Landing() {
+  return (
+    <motion.div key="landing" variants={viewV} initial="hidden" animate="show" exit="exit" className="mx-auto w-full max-w-[1080px]">
+      <section className="grid items-center gap-10 py-6 sm:py-12 lg:grid-cols-[1.1fr_.9fr]">
+        <div>
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-[var(--fy-soft)] px-3.5 py-1 text-[13px] font-semibold text-[var(--fy-text)]"><span className="h-1.5 w-1.5 rounded-full bg-current" />بدون حساب وبدون خادم</p>
+          <h1 className="text-[40px] font-bold leading-[1.3] sm:text-[58px]">وثائقك تُثبت<br />أصالتها بنفسها.</h1>
+          <p className="mt-5 max-w-[50ch] text-[17px] leading-[2] text-muted-foreground">وقّع الشهادات برمز QR، وليفحصها أي شخص بكاميرا هاتفه وبدون إنترنت. التوقيع والفحص يجريان داخل المتصفح، بلا خادم.</p>
+          <div className="mt-7 flex flex-wrap gap-3"><Magnetic onClick={() => (location.hash = "#issue")} className="fy-primary">أصدر وثيقة موقّعة</Magnetic><a href="#app" className="fy-ghost fy-focus inline-flex h-12 items-center rounded-full px-7 font-medium">افتح التطبيق</a></div>
+        </div>
+        <HeroVisual />
+      </section>
+      <section className="grid gap-6 border-t border-[var(--border)] py-12 md:grid-cols-[.8fr_1.2fr]"><h2 className="text-[26px] font-bold leading-[1.5]">ورقة مختومة لا تثبت شيئاً.</h2><p className="max-w-[60ch] text-[17px] leading-[2] text-muted-foreground">يصعب على من يستلم شهادة أن يعرف إن كانت أصلية أو مُعدّلة، والتحقق عادةً يعني الاتصال بالجهة والانتظار. التوقيع الرقمي يجعل الوثيقة تشهد على نفسها.</p></section>
+      <section className="border-t border-[var(--border)] py-12"><h2 className="text-[26px] font-bold">كيف يعمل، في ثلاث خطوات</h2>
+        <ol className="relative mt-8 grid gap-8 before:absolute before:inset-y-2 before:start-[17px] before:w-[2px] before:bg-[var(--border)] md:grid-cols-3 md:before:hidden">{LAND_STEPS.map((x, i) => <li key={i} className="relative flex gap-5 md:block"><span className="fy-primary relative z-10 grid h-9 w-9 flex-none place-items-center rounded-full font-bold">{i + 1}</span><div className="md:mt-4"><h3 className="text-[19px] font-semibold">{x[0]}</h3><p className="mt-1.5 leading-[1.95] text-muted-foreground">{x[1]}</p></div></li>)}</ol></section>
+      <section className="grid gap-6 border-t border-[var(--border)] py-12 md:grid-cols-[.8fr_1.2fr]"><div><h2 className="text-[26px] font-bold">حدود صريحة</h2><p className="mt-2 text-muted-foreground">نقولها قبل أن تسأل.</p></div><ul className="grid gap-3">{LAND_LIMITS.map((x) => <li key={x} className="flex gap-3 leading-[1.9]"><span className="mt-[13px] h-1.5 w-1.5 flex-none rounded-full bg-[var(--fy-mark)]" /><span className="text-muted-foreground">{x}</span></li>)}</ul></section>
+      <section className="fy-hero relative mb-8 rounded-[28px] px-6 py-10 sm:px-10"><h2 className="text-[26px] font-bold">ابدأ بتوقيع أول وثيقة</h2><p className="mt-2 max-w-[50ch] leading-[1.9] opacity-80">لا حساب ولا تثبيت.</p><a href="#issue" className="relative z-10 mt-5 inline-flex h-12 items-center rounded-full bg-white px-7 font-semibold text-[#14202a] transition-transform active:scale-[.97]">أصدر وثيقة موقّعة</a></section>
+    </motion.div>
+  );
+}
+
 export default function App() {
   const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("khatm-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("khatm-accent") || "#1d7347");
   const [stats, setStats] = useState<any>(C.getStats()), [reg, setReg] = useState<any>(null), [rev, setRev] = useState<any>(null);
@@ -313,7 +355,8 @@ export default function App() {
   useEffect(() => { localStorage.setItem("khatm-dark", dark ? "1" : "0"); localStorage.setItem("khatm-accent", accent); document.documentElement.style.background = dark ? "#0a0e0b" : "#e9ebe9"; }, [dark, accent]);
   const parsed = useMemo(() => (hash.startsWith("v=") ? C.parseLink(hash) : null), [hash]);
   const view: View = hash === "issue" ? "issue" : hash === "registry" ? "registry" : hash === "settings" ? "settings" : "verify";
-  const go = (v: View) => { location.hash = NAV.find((n) => n.id === v)!.hash || "#"; };
+  const landing = hash === "";
+  const go = (v: View) => { location.hash = NAV.find((n) => n.id === v)!.hash || "#app"; };
   const refresh = () => setStats(C.getStats());
   useEffect(() => { if (parsed) { /* count once per result view */ } }, [parsed]);
   const counted = useRef("");
@@ -323,19 +366,20 @@ export default function App() {
       <style>{STYLE}{FONT_CSS}</style>
       <div dir="rtl" lang="ar" className={`fy-root min-h-screen ${dark ? "fy-dark" : ""}`} style={{ ["--fy-a" as any]: accent }}>
         <div className="mx-auto flex max-w-[1500px] gap-5 p-3 pb-[110px] lg:p-5 lg:pb-5">
-          <Sidebar view={view} go={go} stats={stats} />
+          {landing ? null : <Sidebar view={view} go={go} stats={stats} />}
           <div className="min-w-0 flex-1">
             <header className="mb-5 flex items-center gap-3 px-1 pt-1">
-              <a href="#" className="flex items-center gap-2.5 lg:hidden"><Logo className="h-10 w-10 text-[var(--fy-mark)]" /><Wordmark size={32} /></a>
+              <a href={landing ? "#" : "#app"} className={`flex items-center gap-2.5 ${landing ? "" : "lg:hidden"}`}><Logo className="h-10 w-10 text-[var(--fy-mark)]" /><Wordmark size={32} /></a>
               <span className="ms-auto hidden items-center gap-2 rounded-full bg-card px-4 py-2 text-sm text-muted-foreground shadow-[var(--fy-shadow)] sm:flex"><span className="h-2 w-2 rounded-full bg-[var(--fy-700)]" />يعمل بدون إنترنت بعد أول تحميل</span>
               <button type="button" onClick={() => setDark(!dark)} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"} className="fy-focus ms-auto grid h-11 w-11 place-items-center rounded-full bg-card shadow-[var(--fy-shadow)] sm:ms-0">{dark ? <Sun className="h-5 w-5" strokeWidth={1.7} /> : <Moon className="h-5 w-5" strokeWidth={1.7} />}</button>
             </header>
             <main>
               <AnimatePresence mode="wait">
-                {view === "verify" ? <VerifyView key={"v" + (parsed ? parsed.raw.slice(-12) : "")} parsed={parsed} stats={stats} refresh={onDone} issuers={reg?.issuers?.length || 0} revoked={rev?.revoked?.length || 0} /> : null}
-                {view === "issue" ? <IssueView key="i" /> : null}
-                {view === "registry" ? <RegistryView key="r" reg={reg} rev={rev} /> : null}
-                {view === "settings" ? <SettingsView key="s" dark={dark} setDark={setDark} accent={accent} setAccent={setAccent} /> : null}
+                {landing ? <Landing key="l" /> : null}
+                {!landing && view === "verify" ? <VerifyView key={"v" + (parsed ? parsed.raw.slice(-12) : "")} parsed={parsed} stats={stats} refresh={onDone} issuers={reg?.issuers?.length || 0} revoked={rev?.revoked?.length || 0} /> : null}
+                {!landing && view === "issue" ? <IssueView key="i" /> : null}
+                {!landing && view === "registry" ? <RegistryView key="r" reg={reg} rev={rev} /> : null}
+                {!landing && view === "settings" ? <SettingsView key="s" dark={dark} setDark={setDark} accent={accent} setAccent={setAccent} /> : null}
               </AnimatePresence>
             </main>
             <footer className="mt-8 border-t border-[var(--border)] px-1 pt-4 text-[13px] leading-[1.9] text-[var(--fy-faint)]">
@@ -344,7 +388,7 @@ export default function App() {
             </footer>
           </div>
         </div>
-        <TabBar view={view} go={go} />
+        {landing ? null : <TabBar view={view} go={go} />}
       </div>
     </MotionConfig>
   );
