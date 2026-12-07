@@ -97,6 +97,26 @@ export const STYLE = `
 @media (min-width:1280px){.fy-set{grid-template-columns:260px minmax(0,1fr);max-width:1080px}}
 .fy-heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,minmax(0,1fr));grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
 @media (prefers-reduced-motion:reduce){.fy-root *,.fy-root *::before,.fy-root *::after{transition-duration:.01ms!important;animation:none!important}}
+/* khatm editorial skin: paper, ink, offset shadows (matches the landing) */
+.fy-root{--background:#f6f5ee;--card:#fffdf6;--muted:#efeee4;--border:rgba(11,34,23,.2);--fy-line:#0b2217;--fy-shadow:-5px 6px 0 #0b2217;--fy-soft:#e6efe6;--fy-strong:#0b2217}
+.fy-root .bg-card{border:1.5px solid #0b2217}
+.fy-root .bg-card.rounded-full{box-shadow:-2px 3px 0 #0b2217}
+.fy-root input:not([type=checkbox]):not([type=file]):not([type=radio]),.fy-root select,.fy-root textarea{background:#fff!important;box-shadow:inset 0 0 0 1.5px rgba(11,34,23,.5)!important}
+.fy-root input:focus,.fy-root select:focus,.fy-root textarea:focus{box-shadow:inset 0 0 0 2px var(--fy-a)!important;outline:none}
+.fy-dark input:not([type=checkbox]):not([type=file]):not([type=radio]),.fy-dark select,.fy-dark textarea{background:#0f1611!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)!important;color:#e7eee9}
+.fy-root .rounded-\\[20px\\]{border-radius:14px}
+.fy-primary{color:#f6f5ee;background:#0b2217;box-shadow:-3px 4px 0 var(--fy-a);font-weight:600;transition:transform .15s,box-shadow .15s,background .2s}
+.fy-primary:hover{background:#12361f;transform:translate(1px,-1px);box-shadow:-4px 5px 0 var(--fy-a)}
+.fy-primary:active{transform:translate(-2px,3px);box-shadow:0 0 0 var(--fy-a)}
+.fy-ghost{background:transparent}
+.fy-hero{background:#0b2217;box-shadow:-5px 6px 0 var(--fy-a)}
+.fy-hero::after{background:radial-gradient(90% 80% at 100% 100%,color-mix(in srgb,var(--fy-a) 40%,transparent),transparent 60%)}
+.fy-swirl{background:#0b2217}
+.fy-root.fy-dark{--background:#0a0e0b;--card:#172019;--muted:#111712;--border:#243029;--fy-line:color-mix(in oklab,var(--fy-400) 60%,transparent);--fy-shadow:-5px 6px 0 rgba(0,0,0,.6)}
+.fy-dark .bg-card{border-color:rgba(255,255,255,.18)}
+.fy-dark .fy-primary{color:#0b2217;background:#e7eee9;box-shadow:-3px 4px 0 var(--fy-400)}
+.fy-dark .fy-primary:hover{background:#fff}
+.fy-dark .fy-hero{background:#12361f;box-shadow:-5px 6px 0 rgba(0,0,0,.6)}
 `;
 
 export const viewV: Variants = {

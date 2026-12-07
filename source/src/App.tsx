@@ -317,7 +317,7 @@ export default function App() {
   const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("khatm-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("khatm-accent") || "#1d7347");
   const [stats, setStats] = useState<any>(C.getStats()), [reg, setReg] = useState<any>(null), [rev, setRev] = useState<any>(null);
   useEffect(() => { const h = () => { setHash(location.hash.slice(1)); scrollTop(); }; addEventListener("hashchange", h); C.loadRegistry().then(setReg); C.loadRevoked().then(setRev); return () => removeEventListener("hashchange", h); }, []);
-  useEffect(() => { localStorage.setItem("khatm-dark", dark ? "1" : "0"); localStorage.setItem("khatm-accent", accent); document.documentElement.style.background = dark ? "#0a0e0b" : "#e9ebe9"; }, [dark, accent]);
+  useEffect(() => { localStorage.setItem("khatm-dark", dark ? "1" : "0"); localStorage.setItem("khatm-accent", accent); document.documentElement.style.background = dark ? "#0a0e0b" : "#f6f5ee"; }, [dark, accent]);
   const parsed = useMemo(() => (hash.startsWith("v=") ? C.parseLink(hash) : null), [hash]);
   const view: View = hash === "issue" ? "issue" : hash === "registry" ? "registry" : hash === "settings" ? "settings" : "verify";
   const landing = hash === "";
