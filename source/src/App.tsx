@@ -14,7 +14,7 @@ const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
   { id: "registry", label: "السجل", icon: ScrollText, hash: "#registry" },
   { id: "settings", label: "الإعدادات", icon: Settings, hash: "#settings" },
 ];
-const ACCENTS = [["#1d7347", "أخضر"], ["#1f4e8c", "أزرق"], ["#9a6a1c", "ذهبي"], ["#6d3f9e", "بنفسجي"]];
+const ACCENTS = [["#1f6a99", "أخضر"], ["#1c5277", "أزرق"], ["#2e7aa9", "ذهبي"], ["#1d5b83", "بنفسجي"]];
 
 function seal(n = 28, ro = 14.2, ri = 12.6) { const p: string[] = []; for (let i = 0; i < n; i++) { const r = i % 2 ? ri : ro, a = (Math.PI * 2 * i) / n - Math.PI / 2; p.push(`${(16 + r * Math.cos(a)).toFixed(2)},${(16 + r * Math.sin(a)).toFixed(2)}`); } return "M" + p.join("L") + "z"; }
 const SEAL = seal();
@@ -57,9 +57,9 @@ function Sidebar({ view, go, stats }: { view: View; go: (v: View) => void; stats
         </ul>
       </div>
       <div className="fy-swirl mx-[18px] mt-auto rounded-[20px] px-4 pb-4 pt-[18px]">
-        <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eef6f1] text-[#071a10]"><Lock className="h-[14px] w-[14px]" strokeWidth={2} /></span>
+        <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eaf6fd] text-[#0b1d2a]"><Lock className="h-[14px] w-[14px]" strokeWidth={2} /></span>
         <p className="mt-3 text-[19px] leading-[1.5]">كل شيء يُفحص داخل جهازك</p>
-        <p className="mt-1.5 text-xs leading-[1.8] text-[#b9d4c3]">بدون خادم وبدون حساب. فحوصات هذا الجهاز: {stats.total || 0}</p>
+        <p className="mt-1.5 text-xs leading-[1.8] text-[#a1d5f0]">بدون خادم وبدون حساب. فحوصات هذا الجهاز: {stats.total || 0}</p>
       </div>
     </motion.aside>
   );
@@ -69,7 +69,7 @@ function TabBar({ view, go }: { view: View; go: (v: View) => void }) {
     <nav aria-label="التنقل" className="fixed inset-x-4 bottom-[calc(14px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[460px] rounded-full border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-[0_0_0_1px_var(--border),0_10px_30px_-4px_rgb(0_0_0/.45)] lg:hidden opacity-100">
       <ul className="grid grid-cols-4 gap-1">
         {NAV.map((n) => { const on = n.id === view, Icon = n.icon; return (
-          <li key={n.id}><button type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={`fy-focus-in relative flex h-14 w-full flex-col items-center justify-center gap-1 rounded-full text-[12px] font-semibold leading-none transition-colors ${on ? "text-[#f2f8f4]" : "text-muted-foreground"}`}>
+          <li key={n.id}><button type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={`fy-focus-in relative flex h-14 w-full flex-col items-center justify-center gap-1 rounded-full text-[12px] font-semibold leading-none transition-colors ${on ? "text-[#eff8fd]" : "text-muted-foreground"}`}>
             {on ? <motion.span layoutId="tab-pill" className="fy-primary absolute inset-0 rounded-full" transition={{ type: "spring", bounce: 0, duration: 0.45 }} /> : null}
             <Icon className="relative h-[20px] w-[20px]" strokeWidth={1.8} /><span className="relative">{n.label}</span>
           </button></li>); })}
@@ -83,9 +83,9 @@ function StatCard({ title, value, note, hero, icon: Icon }: { title: string; val
   return (
     <motion.article variants={cardV} whileHover={{ y: -2, transition: { duration: 0.2, ease: E_OUT } }} className={`relative min-w-0 rounded-[20px] p-[18px] sm:p-5 ${hero ? "fy-hero" : "bg-card shadow-[var(--fy-shadow)]"}`}>
       <div className="flex items-start justify-between gap-2"><h2 className="text-[15px] font-medium leading-[1.6]">{title}</h2>
-        <span className={`grid h-9 w-9 flex-none place-items-center rounded-full ${hero ? "bg-[#f1f8f3] text-[var(--fy-950)]" : "fy-ghost"}`}><Icon className="h-[17px] w-[17px]" strokeWidth={1.9} /></span></div>
+        <span className={`grid h-9 w-9 flex-none place-items-center rounded-full ${hero ? "bg-[#eef8fd] text-[var(--fy-950)]" : "fy-ghost"}`}><Icon className="h-[17px] w-[17px]" strokeWidth={1.9} /></span></div>
       <p className="mt-3 text-[42px] font-bold leading-none tracking-[-0.03em]"><CountUp value={value} /></p>
-      <p className={`mt-3 text-[13px] leading-[1.7] ${hero ? "text-[#c3dccb]" : "text-[var(--fy-text)]"}`}>{note}</p>
+      <p className={`mt-3 text-[13px] leading-[1.7] ${hero ? "text-[#afddf4]" : "text-[var(--fy-text)]"}`}>{note}</p>
     </motion.article>
   );
 }
@@ -99,7 +99,7 @@ const LAB: any = { valid: "موثّقة", tampered: "متلاعب بها", revok
 
 function Fact({ k, v }: { k: string; v: string }) { return <div className="flex justify-between gap-4 border-b border-[var(--border)] py-3 last:border-0"><dt className="flex-none text-sm text-[var(--fy-faint)]">{k}</dt><dd className="min-w-0 break-words text-end font-semibold">{v}</dd></div>; }
 
-const BASEP = "*{box-shadow:none!important;backdrop-filter:none!important;text-shadow:none!important}button:not(.keep),[role=status],.noprint,nav,header,footer,aside,.fy-dock,.fy-top,.fy-ghost,.fy-primary{display:none!important}html,body,.fy-root{background:#fff!important}";
+const BASEP = "*{box-shadow:none!important;backdrop-filter:none!important;text-shadow:none!important}button:not(.keep),[role=status],.noprint,nav,header,footer,aside,.fy-dock,.fy-top,.fy-ghost,.fy-primary{display:none!important}html,body,.fy-root{background:#ffffff!important}";
 function ResultCard({ p, onDone }: { p: C.Parsed; onDone: () => void }) {
   const [r, setR] = useState<C.Result | null>(null), [copied, setCopied] = useState(false);
   useEffect(() => { let on = true; setR(null); C.verifyLink(p).then((o) => { if (!on) return; setTimeout(() => { if (!on) return; setR(o); C.addHist(p, o.state); onDone(); }, 400); }); return () => { on = false; }; }, [p.raw]);
@@ -260,16 +260,16 @@ function Cert({ o, keyName }: { o: { link: string; qr: string; a: string[] }; ke
   const [c, setC] = useState(false);
   return (
     <Card className="print:shadow-none">
-      <div id="cert" className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#fbf4e2] via-[#f3e3bd] to-[#ead29c] p-6 text-center text-[#2b2110] shadow-[var(--fy-shadow)]">
-        <div className="pointer-events-none absolute inset-2 rounded-[16px] border border-[#a06e1e]/50" />
-        <Logo className="mx-auto h-14 w-14 text-[#a8742a]" />
+      <div id="cert" className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#eaf6fd] via-[#cbe9f8] to-[#acdbf3] p-6 text-center text-[#0e2536] shadow-[var(--fy-shadow)]">
+        <div className="pointer-events-none absolute inset-2 rounded-[16px] border border-[#327fad]/50" />
+        <Logo className="mx-auto h-14 w-14 text-[#3986b4]" />
         <p className="mt-2 font-display text-[22px] font-bold">{keyName}</p>
-        <p className="text-sm text-[#7c5a1c]">{o.a[2]}</p>
+        <p className="text-sm text-[#1e6592]">{o.a[2]}</p>
         <p id="c-name" className="mt-3 text-[30px] font-bold leading-[1.5]" style={{ fontFamily: "Aref, Plex, serif" }}>{o.a[3]}</p>
         <p className="text-[19px] font-medium">{o.a[4]}</p>
-        <p id="c-sm" className="mt-1 text-sm text-[#5d4720]">التاريخ {o.a[5]} · الرقم {o.a[6]}</p>
-        <div id="qr" className="mx-auto mt-4 w-fit rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(90,60,10,.25)]"><img src={o.qr} alt="رمز QR للتحقق" className="h-[190px] w-[190px]" /></div>
-        <p className="mt-2 text-xs text-[#7c5a1c]">امسح الرمز للتحقق من الأصالة</p>
+        <p id="c-sm" className="mt-1 text-sm text-[#1c4e71]">التاريخ {o.a[5]} · الرقم {o.a[6]}</p>
+        <div id="qr" className="mx-auto mt-4 w-fit rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(25,70,101,.25)]"><img src={o.qr} alt="رمز QR للتحقق" className="h-[190px] w-[190px]" /></div>
+        <p className="mt-2 text-xs text-[#1e6592]">امسح الرمز للتحقق من الأصالة</p>
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <button type="button" onClick={() => { copy(o.link); setC(true); setTimeout(() => setC(false), 1500); }} className="fy-primary fy-focus h-12 rounded-full font-medium">{c ? "تم النسخ" : "نسخ رابط التحقق"}</button>
@@ -321,10 +321,10 @@ function SettingsView({ dark, setDark, accent, setAccent }: { dark: boolean; set
 
 /* ---------------- app ---------------- */
 export default function App() {
-  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("khatm-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("khatm-accent") || "#1d7347");
+  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("khatm-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("khatm-accent") || "#1f6a99");
   const [stats, setStats] = useState<any>(C.getStats()), [reg, setReg] = useState<any>(null), [rev, setRev] = useState<any>(null);
   useEffect(() => { const h = () => { setHash(location.hash.slice(1)); scrollTop(); }; addEventListener("hashchange", h); C.loadRegistry().then(setReg); C.loadRevoked().then(setRev); return () => removeEventListener("hashchange", h); }, []);
-  useEffect(() => { localStorage.setItem("khatm-dark", dark ? "1" : "0"); localStorage.setItem("khatm-accent", accent); document.documentElement.style.background = dark ? "#0a0e0b" : "#f6f5ee"; }, [dark, accent]);
+  useEffect(() => { localStorage.setItem("khatm-dark", dark ? "1" : "0"); localStorage.setItem("khatm-accent", accent); document.documentElement.style.background = dark ? "#0b1d2a" : "#ebf7fd"; }, [dark, accent]);
   const parsed = useMemo(() => (hash.startsWith("v=") ? C.parseLink(hash) : null), [hash]);
   const view: View = hash === "issue" ? "issue" : hash === "registry" ? "registry" : hash === "settings" ? "settings" : "verify";
   const landing = hash === "";
