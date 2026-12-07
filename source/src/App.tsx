@@ -99,6 +99,7 @@ const LAB: any = { valid: "موثّقة", tampered: "متلاعب بها", revok
 
 function Fact({ k, v }: { k: string; v: string }) { return <div className="flex justify-between gap-4 border-b border-[var(--border)] py-3 last:border-0"><dt className="flex-none text-sm text-[var(--fy-faint)]">{k}</dt><dd className="min-w-0 break-words text-end font-semibold">{v}</dd></div>; }
 
+const BASEP = "*{box-shadow:none!important;backdrop-filter:none!important;text-shadow:none!important}button:not(.keep),[role=status],.noprint,nav,header,footer,aside,.fy-dock,.fy-top,.fy-ghost,.fy-primary{display:none!important}html,body,.fy-root{background:#fff!important}";
 function ResultCard({ p, onDone }: { p: C.Parsed; onDone: () => void }) {
   const [r, setR] = useState<C.Result | null>(null), [copied, setCopied] = useState(false);
   useEffect(() => { let on = true; setR(null); C.verifyLink(p).then((o) => { if (!on) return; setTimeout(() => { if (!on) return; setR(o); C.addHist(p, o.state); onDone(); }, 400); }); return () => { on = false; }; }, [p.raw]);
@@ -126,6 +127,11 @@ function ResultCard({ p, onDone }: { p: C.Parsed; onDone: () => void }) {
   );
 }
 
+function FirstRun({ k, title, steps }: { k: string; title: string; steps: string[] }) {
+  const [on, setOn] = useState(() => { try { return localStorage.getItem(k) !== "1"; } catch { return true; } });
+  if (!on) return null;
+  return <section id="firstrun" aria-label="البداية السريعة" className="noprint mb-4 rounded-3xl border border-[var(--border)] bg-muted p-5"><div className="flex items-start justify-between gap-3"><h2 className="text-lg font-bold">{title}</h2><button id="fr-close" type="button" onClick={() => { try { localStorage.setItem(k, "1"); } catch {} setOn(false); }} className="h-11 flex-none rounded-full px-4 text-sm font-medium underline">فهمت، أخفِ</button></div><ol className="mt-3 grid gap-2.5 text-sm leading-[1.9]">{steps.map((t, i) => <li key={i} className="flex gap-3"><b className="grid h-7 w-7 flex-none place-items-center rounded-full bg-card">{i + 1}</b><span>{t}</span></li>)}</ol></section>;
+}
 function VerifyView({ parsed, stats, refresh, issuers, revoked }: { parsed: C.Parsed | null; stats: any; refresh: () => void; issuers: number; revoked: number }) {
   const [paste, setPaste] = useState(""), [err, setErr] = useState(""), [cam, setCam] = useState(false);
   const vid = useRef<HTMLVideoElement>(null), stream = useRef<MediaStream | null>(null), run = useRef(false);
@@ -330,18 +336,19 @@ export default function App() {
   if (landing) return <MotionConfig reducedMotion="user"><style>{FONT_CSS}</style><Land /></MotionConfig>;
   return (
     <MotionConfig reducedMotion="user">
-      <style>{STYLE}{FONT_CSS}</style>
+      <style>{STYLE}{FONT_CSS}{"@media print{"+BASEP+"}"}</style>
       <div dir="rtl" lang="ar" className={`fy-root min-h-screen ${dark ? "fy-dark" : ""}`} style={{ ["--fy-a" as any]: accent }}>
         <div className="mx-auto flex max-w-[1500px] gap-5 p-3 pb-[110px] lg:p-5 lg:pb-5">
           {landing ? null : <Sidebar view={view} go={go} stats={stats} />}
           <div className="min-w-0 flex-1">
             <header className="mb-5 flex items-center gap-3 px-1 pt-1">
-              <a href={landing ? "#" : "#app"} className={`flex items-center gap-2.5 ${landing ? "" : "lg:hidden"}`}><Logo className="h-10 w-10 text-[var(--fy-mark)]" /><Wordmark size={32} /></a>
+              <a href={landing ? "#" : "#app"} aria-label="الرئيسية" className={`flex items-center gap-2.5 ${landing ? "" : "lg:hidden"}`}><Logo className="h-10 w-10 text-[var(--fy-mark)]" /><Wordmark size={32} /></a>
               <span className="ms-auto hidden items-center gap-2 rounded-full bg-card px-4 py-2 text-sm text-muted-foreground shadow-[var(--fy-shadow)] sm:flex"><span className="h-2 w-2 rounded-full bg-[var(--fy-700)]" />يعمل بدون إنترنت بعد أول تحميل</span>
               <button type="button" onClick={() => setDark(!dark)} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"} className="fy-focus ms-auto grid h-11 w-11 place-items-center rounded-full bg-card shadow-[var(--fy-shadow)] sm:ms-0">{dark ? <Sun className="h-5 w-5" strokeWidth={1.7} /> : <Moon className="h-5 w-5" strokeWidth={1.7} />}</button>
             </header>
             <main>
               <AnimatePresence mode="wait">
+                {!landing && view === "verify" && !parsed ? <FirstRun k="khatm-fr" title="ثلاث خطوات للبدء" steps={["الصق رابط الوثيقة أو امسح رمز QR، وسيُفحص التوقيع على جهازك.", "النتيجة تقول لك إن كانت الوثيقة سليمة أو مُعدّلة أو من جهة غير معروفة أو ملغاة.", "كل شيء يعمل دون خادم ودون إنترنت بعد أول تحميل، والمشروع نموذج أولي غير مسجّل."]} /> : null}
                 {!landing && view === "verify" ? <VerifyView key={"v" + (parsed ? parsed.raw.slice(-12) : "")} parsed={parsed} stats={stats} refresh={onDone} issuers={reg?.issuers?.length || 0} revoked={rev?.revoked?.length || 0} /> : null}
                 {!landing && view === "issue" ? <IssueView key="i" /> : null}
                 {!landing && view === "registry" ? <RegistryView key="r" reg={reg} rev={rev} /> : null}

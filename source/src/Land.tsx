@@ -101,7 +101,7 @@ export default function Land() {
         <span style={{ flex: 1 }} />
         <nav aria-label="أقسام الصفحة" style={{ display: "flex", gap: 22, alignItems: "center", fontSize: 14 }}>
           {[["#states", "حالات الوثيقة"], ["#how", "كيف يعمل"], ["#limits", "الحدود"]].map((x) => <a key={x[0]} href={x[0]} className="hide-sm" style={{ color: "var(--mut)", textDecoration: "none" }}>{x[1]}</a>)}
-          <a href="#app" style={{ color: "var(--paper)", background: "var(--ink)", padding: "9px 18px", borderRadius: 99, textDecoration: "none", fontWeight: 600, whiteSpace: "nowrap" }}>افتح التطبيق</a>
+          <a href="#app" style={{ color: "var(--paper)", background: "var(--ink)", padding: "12px 18px", borderRadius: 99, textDecoration: "none", fontWeight: 600, whiteSpace: "nowrap" }}>افتح التطبيق</a>
         </nav>
       </header>
       <section style={{ minHeight: "100svh", display: "grid", alignContent: "center", padding: "90px clamp(16px,4vw,48px) 40px", maxWidth: 1360, margin: "0 auto", position: "relative" }} className={fillIn ? "" : ""}>
