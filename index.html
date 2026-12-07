@@ -3,135 +3,202 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14365d">
+<meta name="theme-color" content="#0f1c2a">
 <meta name="referrer" content="no-referrer">
 <title>ختم | توثيق الشهادات والوثائق في ليبيا</title>
 <meta name="description" content="وثيقة موقّعة رقمياً برمز QR: امسح وتحقق في ثانية إن كانت أصلية أو متلاعباً بها، بدون خادم وبدون إنترنت بعد أول تحميل.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="khatm.css">
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div>
+
 <header class="top">
-  <div class="brand">ختم <small>Khatm</small></div>
-  <nav class="tabs" aria-label="التنقل">
-    <a href="#" id="tab-verify">تحقق</a>
-    <a href="#issue" id="tab-issue">إصدار</a>
-  </nav>
+  <a class="brand" href="#">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7deac"/><stop offset="1" stop-color="#d9a659"/></linearGradient></defs><path d="M32 6l19 7.300V30c0 12-8 21-19 26-11-5-19-14-19-26V13.300z" fill="rgba(224,174,94,.12)" stroke="url(#lg)" stroke-width="3.200"/><path d="M22.500 31.500l7 7 12-13.500" fill="none" stroke="url(#lg)" stroke-width="4.400" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>ختم <small>Khatm</small></span>
+  </a>
+  <nav class="seg" aria-label="التنقل"><a href="#" id="tab-verify">تحقق</a><a href="#issue" id="tab-issue">إصدار</a></nav>
 </header>
 
-<main id="home" hidden>
-  <section class="card">
-    <h1>هل هذه الوثيقة أصلية؟</h1>
-    <p class="lead">الصق رابط الوثيقة أو امسح رمز QR بكاميرا الجوال. التحقق يتم داخل جهازك.</p>
-    <form id="pasteform">
-      <label>رابط الوثيقة
+<main class="wrap" id="home" hidden>
+  <section class="hero reveal">
+    <span class="eyebrow">طبقة ثقة للوثائق الليبية</span>
+    <h1>هل هذه الوثيقة <span class="gold">أصلية؟</span></h1>
+    <p class="lead">امسح رمز QR أو الصق الرابط. الفحص يتم داخل جهازك، بدون خادم، ويعمل بدون إنترنت بعد أول تحميل.</p>
+  </section>
+
+  <section class="glass reveal">
+    <form id="pasteform" class="drop">
+      <label style="margin:0">رابط الوثيقة
         <input id="paste" dir="ltr" inputmode="url" placeholder="https://…#v=…">
       </label>
-      <button class="btn primary" type="submit">تحقق</button>
+      <button class="btn gold" type="submit">تحقق</button>
     </form>
+    <div class="btns two">
+      <button class="btn ghost" id="scan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/></svg>مسح بالكاميرا</button>
+      <label class="btn ghost" style="margin-bottom:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.500"/></svg>مسح من صورة<input id="scanfile" type="file" accept="image/*" hidden></label>
+    </div>
+    <div class="scanbox" id="scanbox" hidden><video id="video" playsinline muted></video><div class="frame"></div></div>
     <p class="err" id="home-err" role="alert" hidden></p>
   </section>
-  <section class="card">
-    <h2>جرّب أمثلة (كلها بيانات تجريبية)</h2>
-    <div class="actions" id="examples"></div>
+
+  <section class="glass reveal" id="histcard" hidden>
+    <h2>آخر ما فحصتَه على هذا الجهاز</h2>
+    <div class="hist" id="hist"></div>
+  </section>
+
+  <section class="glass reveal">
+    <h2>جرّب أمثلة <span class="chip demo">بيانات تجريبية</span></h2>
+    <div class="ex" id="examples"></div>
     <p class="hint">كل الأمثلة موقّعة من «جهة تجريبية» لا تمثل أي جهة حقيقية.</p>
   </section>
-  <section class="card note">
+
+  <section class="glass reveal">
     <h2>كيف يعمل؟</h2>
-    <p>الجهة المُصدِرة توقّع الوثيقة بمفتاح خاص (ECDSA P-256). الرمز يحمل البيانات والتوقيع. عند الفحص نتأكد أن التوقيع يطابق البيانات، وأن الجهة مسجّلة في سجل الجهات، وأن الوثيقة غير ملغاة.</p>
+    <div class="how">
+      <div><b>١</b><span>الجهة تنشئ مفتاح توقيع في متصفحها (ECDSA P-256). المفتاح الخاص لا يغادر جهازها.</span></div>
+      <div><b>٢</b><span>تُوقَّع بيانات الوثيقة، ويحمل الرمز البيانات والتوقيع معاً.</span></div>
+      <div><b>٣</b><span>عند الفحص نتأكد: التوقيع يطابق البيانات، الجهة مسجّلة في السجل، والوثيقة غير ملغاة.</span></div>
+    </div>
   </section>
 </main>
 
-<main id="result" hidden>
-  <section class="card">
-    <div id="state" class="state" role="status"></div>
+<main class="wrap" id="result" hidden>
+  <section class="glass reveal">
+    <div id="verdict"></div>
     <dl class="facts" id="facts"></dl>
     <div class="meta" id="meta"></div>
-    <div class="actions">
-      <button id="tamper" class="btn ghost" type="button" hidden>تجربة التلاعب: غيّر حرفاً وأعد الفحص</button>
-      <a class="btn ghost" href="#">تحقق من وثيقة أخرى</a>
+    <div class="btns two">
+      <button id="tamper" class="btn ghost" type="button" hidden>جرّب التلاعب: غيّر حرفاً</button>
+      <button id="share" class="btn ghost" type="button">نسخ رابط التحقق</button>
+      <a class="btn gold" href="#">فحص وثيقة أخرى</a>
     </div>
+    <p class="hint" id="copied" hidden>تم النسخ</p>
   </section>
 </main>
 
-<main id="issue" hidden>
-  <section class="card" id="step-key">
-    <h1>إصدار وثيقة موقّعة</h1>
-    <p class="lead">الخطوة 1: مفتاح الجهة. المفتاح الخاص يبقى على جهازك ولا يُرسل إلى أي مكان.</p>
+<main class="wrap" id="issue" hidden>
+  <section class="glass reveal" id="step-key">
+    <span class="eyebrow">للجهات المُصدِرة</span>
+    <h1>مفتاح الجهة</h1>
+    <p class="lead">المفتاح الخاص يبقى على جهازك ولا يُرسل إلى أي مكان. احفظ نسخة منه في مكان آمن.</p>
     <div class="row">
       <label>معرّف الجهة (إنجليزي)
-        <input id="k-id" dir="ltr" maxlength="30" placeholder="مثال: my-university">
+        <input id="k-id" dir="ltr" maxlength="30" placeholder="my-university">
       </label>
       <label>اسم الجهة
-        <input id="k-name" maxlength="60" placeholder="مثال: جامعة المثال">
+        <input id="k-name" maxlength="60" placeholder="جامعة المثال">
       </label>
     </div>
-    <button id="k-gen" class="btn primary" type="button">إنشاء مفتاح جديد</button>
-    <label class="filebtn btn ghost">تحميل ملف مفتاح موجود
-      <input id="k-file" type="file" accept="application/json,.json" hidden>
-    </label>
+    <div class="btns two">
+      <button id="k-gen" class="btn gold" type="button">إنشاء مفتاح جديد</button>
+      <label class="btn ghost" style="margin-bottom:0">تحميل ملف مفتاح<input id="k-file" type="file" accept="application/json,.json" hidden></label>
+    </div>
     <button id="k-demo" class="btn ghost" type="button">استخدام الجهة التجريبية (للتجربة فقط)</button>
     <p class="err" id="k-err" role="alert" hidden></p>
     <div id="k-info" hidden>
-      <div class="summary" id="k-sum"></div>
+      <div class="fact" style="margin-top:12px"><dt>الجهة</dt><dd id="k-who"></dd></div>
+      <div class="fact"><dt>بصمة المفتاح</dt><dd id="k-fp" dir="ltr"></dd></div>
       <p class="warn" id="k-reg-warn" hidden></p>
-      <button id="k-dl" class="btn ghost" type="button">حفظ ملف المفتاح الخاص (احتفظ به بأمان)</button>
-      <button id="k-copy" class="btn ghost" type="button">نسخ سطر السجل (issuers.json)</button>
-    </div>
-  </section>
-
-  <section class="card" id="step-doc" hidden>
-    <p class="lead">الخطوة 2: بيانات الوثيقة</p>
-    <form id="docform" autocomplete="off">
-      <label>نوع الوثيقة
-        <select id="d-type">
-          <option>شهادة جامعية</option><option>شهادة تدريب</option><option>خطاب عمل</option>
-          <option>تقرير طبي</option><option>إيصال</option><option>أخرى</option>
-        </select>
-      </label>
-      <label>اسم صاحب الوثيقة *
-        <input id="d-name" maxlength="60" required>
-      </label>
-      <label>العنوان / المؤهل *
-        <input id="d-title" maxlength="80" required placeholder="مثال: بكالوريوس علوم الحاسوب">
-      </label>
-      <div class="row">
-        <label>تاريخ الوثيقة *
-          <input id="d-date" type="date" required>
-        </label>
-        <label>الرقم المرجعي *
-          <input id="d-serial" dir="ltr" maxlength="24" required placeholder="EX-0001">
-        </label>
+      <div class="btns two">
+        <button id="k-dl" class="btn ghost" type="button">حفظ المفتاح الخاص</button>
+        <button id="k-copy" class="btn ghost" type="button">نسخ سطر السجل (issuers.json)</button>
       </div>
-      <p class="err" id="d-err" role="alert" hidden></p>
-      <button class="btn primary" type="submit">توقيع وإنشاء الوثيقة</button>
-    </form>
+      <p class="hint" id="k-copied" hidden>تم النسخ</p>
+    </div>
   </section>
 
-  <section class="card" id="step-out" hidden>
-    <div class="cert" id="cert">
-      <div class="cert-head">وثيقة موثّقة رقمياً</div>
-      <div class="cert-body" id="cert-body"></div>
-      <div class="qrbox"><div id="qr" aria-label="رمز QR للتحقق"></div></div>
-      <div class="cert-foot" id="cert-foot"></div>
+  <div id="work" hidden>
+    <div class="seg subtabs reveal" role="tablist">
+      <button data-mode="one" class="on" type="button">وثيقة واحدة</button>
+      <button data-mode="batch" type="button">دفعة</button>
+      <button data-mode="revoke" type="button">إلغاء</button>
     </div>
-    <input id="o-link" class="linkbox" readonly dir="ltr">
-    <div class="actions">
-      <button id="o-copy" class="btn primary" type="button">نسخ رابط التحقق</button>
-      <a id="o-open" class="btn ghost">فتح صفحة التحقق</a>
-      <button id="o-print" class="btn ghost" type="button">طباعة / حفظ PDF</button>
-    </div>
-    <p class="hint" id="o-copied" hidden>تم النسخ</p>
-  </section>
+
+    <section class="glass reveal" id="m-one">
+      <form id="docform" autocomplete="off">
+        <label>نوع الوثيقة
+          <select id="d-type"><option>شهادة جامعية</option><option>شهادة تدريب</option><option>خطاب عمل</option><option>تقرير طبي</option><option>إيصال</option><option>عقد</option><option>أخرى</option></select>
+        </label>
+        <label>اسم صاحب الوثيقة *<input id="d-name" maxlength="60" required></label>
+        <label>العنوان / المؤهل *<input id="d-title" maxlength="80" required placeholder="بكالوريوس علوم الحاسوب"></label>
+        <div class="row">
+          <label>تاريخ الوثيقة *<input id="d-date" type="date" required></label>
+          <label>الرقم المرجعي *<input id="d-serial" dir="ltr" maxlength="24" required placeholder="EX-0001"></label>
+        </div>
+        <p class="err" id="d-err" role="alert" hidden></p>
+        <button class="btn gold" type="submit">توقيع وإنشاء الوثيقة</button>
+      </form>
+    </section>
+
+    <section class="glass reveal" id="m-batch" hidden>
+      <h2>إصدار دفعة وثائق</h2>
+      <p class="lead" style="font-size:.92rem">سطر لكل وثيقة بالشكل: الاسم، ثم العنوان، ثم الرقم المرجعي (يفصل بينها فاصلة أو Tab). حتى 60 وثيقة. نوع الوثيقة وتاريخها من النموذج السابق.</p>
+      <label>القائمة<textarea id="b-text" dir="rtl" placeholder="سارة محمد, بكالوريوس علوم الحاسوب, EX-0201&#10;علي أحمد, بكالوريوس الهندسة, EX-0202"></textarea></label>
+      <div class="row">
+        <label>نوع الوثيقة<select id="b-type"><option>شهادة جامعية</option><option>شهادة تدريب</option><option>خطاب عمل</option><option>أخرى</option></select></label>
+        <label>تاريخ الوثيقة<input id="b-date" type="date"></label>
+      </div>
+      <p class="err" id="b-err" role="alert" hidden></p>
+      <button id="b-go" class="btn gold" type="button">توقيع الدفعة</button>
+    </section>
+
+    <section class="glass reveal" id="m-revoke" hidden>
+      <h2>إلغاء وثيقة</h2>
+      <p class="lead" style="font-size:.92rem">الإلغاء يتم بإضافة سطر إلى revoked.json ثم نشره. هنا نجهّز السطر فقط.</p>
+      <div class="row">
+        <label>الرقم المرجعي<input id="r-serial" dir="ltr" placeholder="EX-0002"></label>
+        <label>السبب (اختياري)<input id="r-reason" maxlength="80"></label>
+      </div>
+      <button id="r-go" class="btn gold" type="button">تجهيز سطر الإلغاء</button>
+      <code class="line" id="r-out" hidden></code>
+      <button id="r-copy" class="btn ghost" type="button" hidden>نسخ السطر</button>
+    </section>
+
+    <section class="glass printable reveal" id="step-out" hidden>
+      <div class="cert tilt" id="cert">
+        <svg class="crest" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l19 7.300V30c0 12-8 21-19 26-11-5-19-14-19-26V13.300z" fill="none" stroke="#a8742a" stroke-width="3"/><path d="M22.500 31.500l7 7 12-13.500" fill="none" stroke="#a8742a" stroke-width="4.400" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="issuer" id="c-issuer"></div>
+        <div class="kind" id="c-kind"></div>
+        <div class="nm" id="c-name"></div>
+        <div class="tt" id="c-title"></div>
+        <div class="sm" id="c-sm"></div>
+        <div class="qr" id="qr"></div>
+        <div class="scan">امسح الرمز للتحقق من الأصالة</div>
+        <div class="shine"></div>
+      </div>
+      <input id="o-link" class="linkbox" readonly dir="ltr" style="margin-top:14px">
+      <div class="btns two noprint">
+        <button id="o-copy" class="btn gold" type="button">نسخ رابط التحقق</button>
+        <a id="o-open" class="btn ghost">فتح صفحة التحقق</a>
+        <button id="o-print" class="btn ghost" type="button">طباعة / حفظ PDF</button>
+      </div>
+      <p class="hint noprint" id="o-copied" hidden>تم النسخ</p>
+    </section>
+
+    <section class="glass printable reveal" id="batch-out" hidden>
+      <h2 class="noprint">الوثائق الموقّعة</h2>
+      <div class="batchgrid" id="b-grid"></div>
+      <div class="btns two noprint">
+        <button id="b-csv" class="btn gold" type="button">تنزيل CSV بالروابط</button>
+        <button id="b-print" class="btn ghost" type="button">طباعة الرموز</button>
+      </div>
+    </section>
+  </div>
 </main>
 
-<footer>
+<div class="footer">
   <p>ختم نموذج أولي. التوقيع يثبت أن الوثيقة لم تتغير وأنها صدرت عمّن يملك المفتاح. أما أن الجهة نفسها حقيقية فيعتمد على سجل جهات تديره سلطة موثوقة، والسجل الحالي تجريبي.</p>
-  <p>qrcode-generator (MIT) · WebCrypto المدمج في المتصفح · لا خادم ولا تتبع</p>
-</footer>
+  <p>qrcode-generator (MIT) · jsQR (Apache-2.0) · خط IBM Plex Sans Arabic (OFL) · لا خادم ولا تتبع</p>
+</div>
 <script src="vendor/qrcode.js"></script>
+<script src="vendor/jsQR.js"></script>
 <script src="demo-links.js"></script>
+<script src="glass.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
