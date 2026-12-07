@@ -80,7 +80,7 @@ function Name({ big, spot }: { big?: boolean; spot?: boolean }) {
     <svg ref={ref} viewBox="3 -787 1608 1094" role="img" aria-label="ختم" style={{ width: "100%", height: "auto", display: "block", overflow: "visible" }}>
       <defs><mask id={big ? "kmask" : "kmask2"}><circle cx={m.x * 1608 / (ref.current?.clientWidth || 1608) + 3} cy={m.y * 1094 / (ref.current?.clientHeight || 1094) - 787} r="360" fill="#fff" style={{ filter: "blur(24px)" }} /></mask></defs>
       <g className="out" dangerouslySetInnerHTML={{ __html: WM_PATH.replace(/<path /g, '<path pathLength="1" ') }} />
-      <motion.g className="fillw" initial={{ opacity: 0 }} animate={{ opacity: spot && fine ? 0.07 : 1 }} transition={{ delay: 2.2, duration: 1 }} dangerouslySetInnerHTML={{ __html: WM_PATH }} />
+      <motion.g className="fillw" initial={{ opacity: 0 }} animate={{ opacity: spot && fine && m.x > -999 ? 0.2 : 1 }} transition={{ delay: m.x > -999 ? 0 : 2.2, duration: 0.8 }} dangerouslySetInnerHTML={{ __html: WM_PATH }} />
       {spot ? <g className="fillw" mask={`url(#${big ? "kmask" : "kmask2"})`} dangerouslySetInnerHTML={{ __html: WM_PATH }} /> : null}
     </svg>
   </div>;
