@@ -54,7 +54,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select{bo
 input:not([type=checkbox]):not([type=radio]):not([type=file]),select{min-height:52px}
 label>span:first-child,label>b:first-child{font-weight:600}
 main article,main section[class*="rounded"]{border-radius:24px}
-@media print{@media (max-width:700px){#root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:700px){#root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
 #status{padding:16px 18px!important;font-size:16.5px;border-width:1.5px;border-radius:22px!important;line-height:1.8}
 #status>svg:first-child{width:22px!important;height:22px!important;padding:7px;border-radius:50%;border:1.5px solid currentColor;box-sizing:content-box;flex:none}
 @media (prefers-reduced-motion:no-preference){#status{animation:fxv .7s cubic-bezier(.16,1,.3,1) both}@keyframes fxv{from{opacity:.001;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:none}}}
