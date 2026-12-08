@@ -100,7 +100,7 @@ const LAB: any = { valid: "موثّقة", tampered: "متلاعب بها", revok
 
 function Fact({ k, v }: { k: string; v: string }) { return <div className="flex justify-between gap-4 border-b border-[var(--border)] py-3 last:border-0"><dt className="flex-none text-sm text-[var(--fy-faint)]">{k}</dt><dd className="min-w-0 break-words text-end font-semibold">{v}</dd></div>; }
 
-const BASEP = "*{box-shadow:none!important;backdrop-filter:none!important;text-shadow:none!important}button:not(.keep),[role=status],.noprint,nav,header,footer,aside,.fy-dock,.fy-top,.fy-ghost,.fy-primary{display:none!important}html,body,.fy-root{background:#fff!important}.fy-root,.fy-root *{background:#fff!important;color:#000!important;border-color:#777!important}img{background:#fff!important}";
+const BASEP = "*{box-shadow:none!important;backdrop-filter:none!important;text-shadow:none!important}button:not(.keep),[role=status],.noprint,nav,header,footer,aside,.fy-dock,.fy-top,.fy-ghost,.fy-primary{display:none!important}html,body,.fy-root{background:#ffffff!important}.fy-root,.fy-root *{background:#fff!important;color:#000!important;border-color:#777!important}img{background:#fff!important}";
 function ResultCard({ p, onDone }: { p: C.Parsed; onDone: () => void }) {
   const [r, setR] = useState<C.Result | null>(null), [copied, setCopied] = useState(false);
   useEffect(() => { let on = true; setR(null); C.verifyLink(p).then((o) => { if (!on) return; setTimeout(() => { if (!on) return; setR(o); C.addHist(p, o.state); onDone(); }, 400); }); return () => { on = false; }; }, [p.raw]);
