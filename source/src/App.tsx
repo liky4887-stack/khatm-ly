@@ -1,3 +1,4 @@
+import { Lifecycle } from "./fx";
 import { WM } from "./wm";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } from "motion/react";
@@ -181,10 +182,7 @@ function VerifyView({ parsed, stats, refresh, issuers, revoked }: { parsed: C.Pa
               {hist.length ? <ul className="mt-3 grid gap-2">{hist.map((h) => <li key={h.k}><a href={"#" + h.k} className="fy-focus flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3 hover:bg-[var(--fy-soft)]"><span className="truncate font-medium">{h.n}</span><small className="flex-none text-[var(--fy-faint)]">{LAB[h.s]} · {h.t}</small></a></li>)}</ul> : <p className="mt-3 text-muted-foreground">لا يوجد شيء بعد. افتح مثالاً لترى كيف يعمل.</p>}
             </Card>
           </div>
-          <Card>
-            <CardTitle>كيف يعمل؟</CardTitle>
-            <ol className="mt-4 grid gap-4 md:grid-cols-3">{[["الجهة تنشئ مفتاح توقيع في متصفحها (ECDSA P-256). المفتاح الخاص لا يغادر جهازها."], ["تُوقَّع بيانات الوثيقة، ويحمل الرمز البيانات والتوقيع معاً."], ["عند الفحص نتأكد: التوقيع يطابق البيانات، الجهة مسجّلة في السجل، والوثيقة غير ملغاة."]].map((x, i) => <li key={i} className="flex gap-3"><span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-[var(--fy-soft)] font-bold text-[var(--fy-text)]">{i + 1}</span><span className="text-muted-foreground leading-[1.9]">{x[0]}</span></li>)}</ol>
-          </Card>
+          <Lifecycle title="كيف يعمل؟" color="#5aa9d6" steps={[["مفتاح الجهة","الجهة تنشئ مفتاح توقيع في متصفحها (ECDSA P-256). المفتاح الخاص لا يغادر جهازها."],["توقيع الوثيقة","تُوقَّع بيانات الوثيقة، ويحمل الرمز البيانات والتوقيع معاً."],["الفحص","عند الفحص نتأكد: التوقيع يطابق البيانات، الجهة مسجّلة في السجل، والوثيقة غير ملغاة."]]} />
         </div>
       )}
     </motion.div>

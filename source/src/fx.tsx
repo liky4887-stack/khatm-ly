@@ -54,7 +54,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select{bo
 input:not([type=checkbox]):not([type=radio]):not([type=file]),select{min-height:52px}
 label>span:first-child,label>b:first-child{font-weight:600}
 main article,main section[class*="rounded"]{border-radius:24px}
-@media print{.fx-empty{border-color:#000}}
+@media print{@media (max-width:700px){#root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
+.fx-empty{border-color:#0b1d2a}}
 .fx-empty{border:1.5px dashed ${color};border-radius:18px;padding:22px 18px;text-align:center;line-height:1.9;background:#ffffff;position:relative}
 .fx-empty::before{content:"";display:block;width:36px;height:36px;margin:0 auto 10px;border-radius:50%;border:1.5px solid ${color};background:radial-gradient(circle,${color}55 0 3px,transparent 4px)}
 @media (prefers-reduced-motion:no-preference){
@@ -68,4 +69,25 @@ main article,main section[class*="rounded"]{transition:box-shadow .4s cubic-bezi
 main article:hover{box-shadow:0 14px 34px -18px ${color}aa;transform:translateY(-2px)}
 tbody tr{transition:background-color .25s}
 }`}</style>;
+}
+
+/** Numbered lifecycle: connector line draws in once, vertical on mobile, horizontal on desktop. */
+export function Lifecycle({ title, steps, color, ink = "#0b1d2a" }: { title: string; steps: string[][]; color: string; ink?: string }) {
+  return <section id="lifecycle" aria-label={title} className="lc2" style={{ ["--n" as any]: steps.length }}>
+    <style>{`.lc2{border:1.5px solid ${color};border-radius:24px;padding:22px 20px 26px;background:#ffffff;color:${ink}}
+.lc2 h2{font-size:20px;font-weight:700;margin:0 0 18px}
+.lc2 ol{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.lc2 li{position:relative;display:grid;grid-template-columns:44px 1fr;gap:14px;padding-bottom:22px}
+.lc2 li:last-child{padding-bottom:0}
+.lc2 li::before{content:"";position:absolute;inset-inline-start:21px;top:44px;bottom:0;width:2px;background:${color}}
+.lc2 li:last-child::before{display:none}
+.lc2 .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;border:1.5px solid ${color};background:#ffffff}
+.lc2 h3{font-size:17px;font-weight:700;margin:4px 0 2px}
+.lc2 p{margin:0;line-height:1.9;opacity:.82}
+@media (min-width:900px){.lc2 ol{grid-template-columns:repeat(var(--n),1fr);gap:18px}.lc2 li{grid-template-columns:1fr;padding-bottom:0}.lc2 li::before{inset-inline-start:56px;inset-inline-end:-18px;top:21px;bottom:auto;width:auto;height:2px}.lc2 li:last-child::before{display:none}}
+@media (prefers-reduced-motion:no-preference){.lc2 li::before{transform-origin:right;animation:lc2line 1.1s cubic-bezier(.16,1,.3,1) both}.lc2 li:nth-child(2)::before{animation-delay:.15s}.lc2 li:nth-child(3)::before{animation-delay:.3s}@keyframes lc2line{from{transform:scaleX(0)}to{transform:none}}}
+@media print{.lc2{border-color:#000}.lc2 .n,.lc2 li::before{border-color:#000;background:#000}.lc2 .n{background:#fff}}`}</style>
+    <h2>{title}</h2>
+    <ol>{steps.map((x, i) => <li key={i}><span className="n" aria-hidden="true">{i + 1}</span><div><h3>{x[0]}</h3><p>{x[1]}</p></div></li>)}</ol>
+  </section>;
 }
