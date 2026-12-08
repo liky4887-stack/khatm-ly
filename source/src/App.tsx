@@ -231,6 +231,22 @@ function IssueView() {
                 {derr ? <p role="alert" className="rounded-2xl bg-[var(--fy-rose-bg)] px-4 py-2.5 text-sm text-[var(--fy-rose)]">{derr}</p> : null}
                 <button type="submit" className="fy-primary fy-focus h-12 rounded-full font-medium">توقيع وإنشاء الوثيقة</button></form></Card>
             ) : null}
+            {mode === "one" && !out ? <section id="preview" aria-label="معاينة الوثيقة" className="kpv">
+              <style>{`.kpv{border:1.5px solid rgb(90,169,214);border-radius:24px;padding:6px;background:#ffffff}
+.kpv>div{border:1px solid rgba(90,169,214,.55);border-radius:19px;padding:16px 18px 8px}
+.kpv small{display:block;font-size:12px;opacity:.72;margin-bottom:6px}
+.kpv h3{font-size:15px;font-weight:700;margin:0 0 8px}
+.kpv .r{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(90,169,214,.3);min-height:40px}
+.kpv .k{font-size:12.5px;opacity:.72}.kpv .v{font-size:15.5px;font-weight:600;overflow-wrap:anywhere}
+.kpv .g{display:block;height:10px;border-radius:8px;background:rgba(90,169,214,.22);width:55%}`}</style>
+              <div><small>معاينة الوثيقة قبل التوقيع. تتحدث أثناء الكتابة ولا تُحفظ.</small><h3>{key.name}</h3>
+                <div className="r"><span className="k">نوع الوثيقة</span>{f.type.trim() ? <span className="v">{f.type}</span> : <span className="g" aria-hidden="true" />}</div>
+                <div className="r"><span className="k">صاحب الوثيقة</span>{f.name.trim() ? <span className="v">{f.name}</span> : <span className="g" aria-hidden="true" />}</div>
+                <div className="r"><span className="k">العنوان / المؤهل</span>{f.title.trim() ? <span className="v">{f.title}</span> : <span className="g" aria-hidden="true" />}</div>
+                <div className="r"><span className="k">التاريخ</span>{f.date.trim() ? <span className="v">{f.date}</span> : <span className="g" aria-hidden="true" />}</div>
+                <div className="r"><span className="k">الرقم المرجعي</span>{f.serial.trim() ? <span className="v">{f.serial}</span> : <span className="g" aria-hidden="true" />}</div>
+              </div>
+            </section> : null}
             {mode === "one" && out ? <Cert o={out} keyName={key.name} /> : null}
             {mode === "batch" ? (
               <Card><CardTitle>إصدار دفعة وثائق</CardTitle><p className="mt-2 text-muted-foreground leading-[1.9]">سطر لكل وثيقة: الاسم، العنوان، الرقم المرجعي (فاصلة أو Tab). حتى 60 وثيقة. النوع والتاريخ من نموذج الوثيقة الواحدة.</p>
