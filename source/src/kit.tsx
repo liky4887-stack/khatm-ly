@@ -115,6 +115,7 @@ export const STYLE = `
 .fy-root.fy-dark{--background:#0b1d2a;--card:#0c202e;--muted:#0b1d2a;--border:#123046;--fy-line:color-mix(in oklab,var(--fy-400) 60%,transparent);--fy-shadow:-5px 6px 0 rgba(11,29,42,.6)}
 .fy-dark .bg-card{border-color:rgba(255,255,255,.18)}
 .fy-dark .fy-primary{color:#0c202e;background:#fbfdfe;box-shadow:-3px 4px 0 var(--fy-400)}
+.fy-dockon{color:#ffffff}.fy-dark .fy-dockon{color:#0c202e}
 .fy-dark .fy-primary:hover{background:#ffffff}
 .fy-dark .fy-hero{background:#133349;box-shadow:-5px 6px 0 rgba(11,29,42,.6)}
 `;

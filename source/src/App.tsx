@@ -69,7 +69,7 @@ function TabBar({ view, go }: { view: View; go: (v: View) => void }) {
     <nav aria-label="التنقل" className="fixed inset-x-4 bottom-[calc(14px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[460px] rounded-full border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-[0_0_0_1px_var(--border),0_10px_30px_-4px_rgb(0_0_0/.45)] lg:hidden opacity-100">
       <ul className="grid grid-cols-4 gap-1">
         {NAV.map((n) => { const on = n.id === view, Icon = n.icon; return (
-          <li key={n.id}><button type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={`fy-focus-in relative flex h-14 w-full flex-col items-center justify-center gap-1 rounded-full text-[12px] font-semibold leading-none transition-colors ${on ? "text-[#ffffff]" : "text-muted-foreground"}`}>
+          <li key={n.id}><button type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={`fy-focus-in relative flex h-14 w-full flex-col items-center justify-center gap-1 rounded-full text-[12px] font-semibold leading-none transition-colors ${on ? "fy-dockon" : "text-muted-foreground"}`}>
             {on ? <motion.span layoutId="tab-pill" className="fy-primary absolute inset-0 rounded-full" transition={{ type: "spring", bounce: 0, duration: 0.45 }} /> : null}
             <Icon className="relative h-[20px] w-[20px]" strokeWidth={1.8} /><span className="relative">{n.label}</span>
           </button></li>); })}
