@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, animate, motion, useAnimate, useMotionValue, useReducedMotion, useSpring, type Variants } from "motion/react";
 import type { LucideIcon } from "./icons";
-export const E_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export const E_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export const E_P4: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export const E_IN: [number, number, number, number] = [0.4, 0, 1, 1];
 export const E_INOUT: [number, number, number, number] = [0.65, 0, 0.35, 1];
