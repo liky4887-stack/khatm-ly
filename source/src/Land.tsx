@@ -6,14 +6,14 @@ import { Pull, Rev, useFine, EASE } from "./landkit";
 const STEPS = [["أنشئ مفتاح جهتك", "من صفحة الإصدار تنشئ مفتاحاً داخل متصفحك. المفتاح الخاص لا يغادر جهازك، فاحفظ نسخته."], ["وقّع وثيقة أو دفعة", "اكتب بيانات الشهادة فتخرج برابط ورمز QR موقّعين. ويمكن توقيع قائمة كاملة مرة واحدة."], ["يتحقق أي شخص", "يمسح الرمز أو يلصق الرابط فيرى فوراً: أصلية أم عُدّلت أم أُلغيت أم من جهة غير معروفة."]];
 const LIMITS = ["التوقيع يثبت أن الوثيقة لم تتغير وأنها صدرت ممن يملك المفتاح، ولا يثبت أن الجهة حقيقية.", "الاعتماد على جهة بعينها يحتاج سجلاً تديره سلطة موثوقة. سجل المستودع فارغ الآن.", "الجهات التي تضيفها من جهازك تُحفظ على جهازك فقط. نموذج أولي يعمل فعلاً، وليس له مستخدمون ولا جهات مسجّلة."];
 const STATES = [
-  { k: "ok", t: "وثيقة أصلية", s: "التوقيع سليم والجهة مسجّلة والوثيقة غير ملغاة.", c: "#1f6a99", bg: "#ddf0fb", g: "✓" },
-  { k: "bad", t: "تم التلاعب بها", s: "البيانات لا تطابق التوقيع. تغيّر حرف واحد يكفي.", c: "#216c9b", bg: "#d9effa", g: "✕" },
-  { k: "rev", t: "ألغتها الجهة", s: "التوقيع سليم، لكن الجهة سحبت الوثيقة لاحقاً.", c: "#3986b4", bg: "#ddf0fb", g: "!" },
-  { k: "unk", t: "جهة غير معروفة", s: "الجهة ليست في سجل الجهات، فلا يمكن الحكم على الأصالة.", c: "#1f6997", bg: "#d9effa", g: "؟" },
+  { k: "ok", t: "وثيقة أصلية", s: "التوقيع سليم والجهة مسجّلة والوثيقة غير ملغاة.", c: "#1f6a99", bg: "#feffff", g: "✓" },
+  { k: "bad", t: "تم التلاعب بها", s: "البيانات لا تطابق التوقيع. تغيّر حرف واحد يكفي.", c: "#216c9b", bg: "#f8fcfe", g: "✕" },
+  { k: "rev", t: "ألغتها الجهة", s: "التوقيع سليم، لكن الجهة سحبت الوثيقة لاحقاً.", c: "#3986b4", bg: "#fdfeff", g: "!" },
+  { k: "unk", t: "جهة غير معروفة", s: "الجهة ليست في سجل الجهات، فلا يمكن الحكم على الأصالة.", c: "#1f6997", bg: "#f8fcfe", g: "؟" },
 ];
 const LINES = ["١. فحص التوقيع الرقمي على الوثيقة", "٢. البحث عن الجهة في سجل الجهات", "٣. مطابقة الرقم مع قائمة الإلغاء", "٤. النتيجة: أصلية أو عُدّلت أو أُلغيت"];
 const CSS = `
-.K{--paper:#ebf7fd;--ink:#0c202e;--mut:#1f6694;--acc:#1f6a99;--gold:#3986b4;--rule:rgba(12,32,46,.16);background:var(--paper);color:var(--ink);font-family:"Plex","Segoe UI",Tahoma,sans-serif;min-height:100vh;overflow-x:clip;position:relative}
+.K{--paper:#ffffff;--ink:#0c202e;--mut:#1f6694;--acc:#1f6a99;--gold:#3986b4;--rule:rgba(12,32,46,.16);background:var(--paper);color:var(--ink);font-family:"Plex","Segoe UI",Tahoma,sans-serif;min-height:100vh;overflow-x:clip;position:relative}
 .K *{box-sizing:border-box}
 .K .mono{font-family:"Plex",monospace;letter-spacing:0;font-size:13px;color:var(--mut);font-weight:500}
 .K .out{fill:transparent;stroke:var(--ink);stroke-width:6;stroke-linejoin:round}
@@ -25,7 +25,7 @@ const CSS = `
 .K .cta i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--acc);color:#ffffff;font-style:normal}
 .K a:focus-visible,.K button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .K .sec{padding:90px 20px;max-width:1120px;margin:0 auto}
-.K .cert{position:relative;width:min(78vw,330px);aspect-ratio:3/4.1;border-radius:6px 16px 16px 6px;background:#fbfdff;border:1.5px solid var(--ink);padding:22px;box-shadow:-10px 14px 0 rgba(12,32,46,.9);display:flex;flex-direction:column}
+.K .cert{position:relative;width:min(78vw,330px);aspect-ratio:3/4.1;border-radius:6px 16px 16px 6px;background:#ffffff;border:1.5px solid var(--ink);padding:22px;box-shadow:-10px 14px 0 rgba(12,32,46,.9);display:flex;flex-direction:column}
 .K .cert::before{content:"";position:absolute;inset-block:0;inset-inline-end:-1px;width:12px;background:linear-gradient(90deg,rgba(12,32,46,.18),transparent)}
 .K .cert::after{content:"";position:absolute;inset:8px;border:1px solid var(--rule);border-radius:3px 10px 10px 3px;pointer-events:none}
 .K .sk{display:block;height:9px;border-radius:9px;background:rgba(12,32,46,.12)}
@@ -66,7 +66,7 @@ function Letter() {
   const full = LINES.join("\n");
   const [n, setN] = useState(0);
   useEffect(() => { if (!on) return; if (rm) { setN(full.length); return; } let i = 0; const t = setInterval(() => { i += 1; setN(i); if (i >= full.length) clearInterval(t); }, 38); return () => clearInterval(t); }, [on]);
-  return <div ref={ref} style={{ background: "#fbfdff", border: "1.5px solid var(--ink)", borderRadius: 18, padding: "28px clamp(18px,4vw,40px)", boxShadow: "8px 10px 0 var(--ink)", minHeight: 230 }}>
+  return <div ref={ref} style={{ background: "#ffffff", border: "1.5px solid var(--ink)", borderRadius: 18, padding: "28px clamp(18px,4vw,40px)", boxShadow: "8px 10px 0 var(--ink)", minHeight: 230 }}>
     <p className="mono" style={{ margin: "0 0 14px" }}>ما يجري عند الفحص، على جهازك</p>
     <pre style={{ margin: 0, whiteSpace: "pre-wrap", fontFamily: "inherit", fontSize: "clamp(17px,2.6vw,22px)", lineHeight: 2.1, minHeight: 170 }} aria-label={full}>{full.slice(0, n)}{n < full.length ? <span style={{ borderInlineStart: "2px solid var(--acc)", marginInlineStart: 2 }} /> : null}</pre>
   </div>;
@@ -94,7 +94,7 @@ export default function Land() {
   return (
     <div className="K" dir="rtl" lang="ar">
       <style>{CSS}{"@media(max-width:700px){.K .out{stroke-width:11}}.K .out path{stroke-dasharray:1;stroke-dashoffset:1}.K.go .out path{animation:kdraw 2.4s .6s cubic-bezier(.4,0,.2,1) forwards}@keyframes kdraw{to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.K .out path{stroke-dashoffset:0!important;animation:none!important}}"}</style>
-      <AnimatePresence>{ink ? <motion.div key="ink" aria-hidden="true" initial={{ clipPath: "circle(150% at 50% 50%)" }} animate={{ clipPath: "circle(150% at 50% 50%)" }} exit={{ clipPath: "circle(0% at 50% 50%)" }} transition={{ duration: 1, ease: EASE }} style={{ position: "fixed", inset: 0, background: "#0c202e", zIndex: 100, display: "grid", placeItems: "center" }}><motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.6 }} style={{ width: 90 }}><svg viewBox="3 -787 1608 1094" style={{ width: "100%" }} fill="#ebf7fd" dangerouslySetInnerHTML={{ __html: WM_PATH }} /></motion.div></motion.div> : null}</AnimatePresence>
+      <AnimatePresence>{ink ? <motion.div key="ink" aria-hidden="true" initial={{ clipPath: "circle(150% at 50% 50%)" }} animate={{ clipPath: "circle(150% at 50% 50%)" }} exit={{ clipPath: "circle(0% at 50% 50%)" }} transition={{ duration: 1, ease: EASE }} style={{ position: "fixed", inset: 0, background: "#0c202e", zIndex: 100, display: "grid", placeItems: "center" }}><motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.6 }} style={{ width: 90 }}><svg viewBox="3 -787 1608 1094" style={{ width: "100%" }} fill="#ffffff" dangerouslySetInnerHTML={{ __html: WM_PATH }} /></motion.div></motion.div> : null}</AnimatePresence>
       <header style={{ position: "absolute", insetInline: 0, top: 0, zIndex: 20, display: "flex", alignItems: "center", gap: 16, padding: "16px clamp(16px,3vw,36px)" }}>
         <a href="#" aria-label="ختم" style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--ink)", textDecoration: "none" }}><img src="icon.svg" alt="" width="34" height="34" /></a>
         <span className="mono hide-sm">توقيع · تحقق · إلغاء</span>
@@ -117,7 +117,7 @@ export default function Land() {
           </motion.div>
         </div>
       </section>
-      <section id="states" style={{ background: "#d6edfa", borderBlock: "1.5px solid var(--ink)" }}>
+      <section id="states" style={{ background: "#f4fafe", borderBlock: "1.5px solid var(--ink)" }}>
         <div className="sec">
           <p className="mono" style={{ margin: 0 }}>أربع نتائج للفحص</p>
           <h2 className="disp" style={{ fontSize: "clamp(32px,6vw,60px)", margin: "8px 0 40px", lineHeight: 1.4 }}><Pull text="لكل وثيقة حالة واضحة" /></h2>
@@ -140,7 +140,7 @@ export default function Land() {
         <div className="sec" style={{ maxWidth: 900 }}>
           <h2 className="disp" style={{ fontSize: "clamp(30px,5vw,52px)", margin: "0 0 6px" }}><Pull text="حدود صريحة" /></h2>
           <p style={{ opacity: 0.7, margin: "0 0 26px" }}>نقولها قبل أن تسأل.</p>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>{LIMITS.map((x, i) => <li key={i} style={{ padding: "18px 0", borderTop: "1px solid rgba(235,247,253,.25)", fontSize: 18, lineHeight: 2, display: "flex", gap: 18 }}><span className="mono" style={{ color: "#90caea", flex: "none" }}>0{i + 1}</span><span>{x}</span></li>)}</ul>
+          <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>{LIMITS.map((x, i) => <li key={i} style={{ padding: "18px 0", borderTop: "1px solid rgba(255,255,255,.25)", fontSize: 18, lineHeight: 2, display: "flex", gap: 18 }}><span className="mono" style={{ color: "#9aceeb", flex: "none" }}>0{i + 1}</span><span>{x}</span></li>)}</ul>
         </div>
       </section>
       <section style={{ padding: "100px clamp(16px,4vw,48px) 30px", maxWidth: 1360, margin: "0 auto", textAlign: "center" }}>
