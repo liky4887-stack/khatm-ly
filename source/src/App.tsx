@@ -5,7 +5,7 @@ import { ArrowUpRight, Bell, Check, FileCheck2, FilePlus2, Moon, ScanLine, Scrol
 import { STYLE, FONT_CSS, E_OUT, E_INOUT, viewV, cardV, fileV, Card, CardTitle, Chip, Seg, Magnetic, CountUp, ViewHead } from "./kit";
 import * as C from "./core";
 import Land from "./Land";
-import { exportBackup, importBackup, downloadQr, waUrl } from "./extras";
+import { exportBackup, importBackup, downloadQr, downloadCard, waUrl } from "./extras";
 
 type View = "verify" | "issue" | "registry" | "settings";
 const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
@@ -276,6 +276,7 @@ function Cert({ o, keyName }: { o: { link: string; qr: string; a: string[] }; ke
         <a href={"#" + o.link.split("#")[1]} className="fy-ghost fy-focus flex h-12 items-center justify-center rounded-full font-medium">فتح صفحة التحقق</a>
         <button type="button" onClick={() => window.print()} className="fy-ghost fy-focus h-12 rounded-full font-medium">طباعة / حفظ PDF</button>
         <button type="button" onClick={() => { if (!downloadQr(o.link, "khatm-qr.png")) alert("الرابط أطول من أن يحمله رمز QR."); }} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Download className="h-5 w-5" />حفظ رمز QR كصورة</button>
+        <button id="card" type="button" onClick={async () => { if (!(await downloadCard(o.link, "khatm-card.png", keyName + " · " + o.a[2], o.a[3], [o.a[4], "التاريخ: " + o.a[5], "الرقم: " + o.a[6]], "امسح الرمز للتحقق من الأصالة", "#5aa9d6"))) alert("الرابط أطول من أن يحمله رمز QR."); }} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Download className="h-5 w-5" />بطاقة الوثيقة للمشاركة (صورة)</button>
         <a href={waUrl("وثيقتك الموقّعة، افتح الرابط للتحقق من أصالتها:\n" + o.link)} target="_blank" rel="noopener noreferrer" className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Share2 className="h-5 w-5" />إرسال عبر واتساب</a>
       </div>
     </Card>
